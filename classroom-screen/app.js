@@ -345,7 +345,8 @@ var T={total:300,left:300,running:false,endAt:0,done:false};
 function tLeft(){return T.running?Math.max(0,Math.ceil((T.endAt-Date.now())/1000)):T.left;}
 function tFmt(s){return Math.floor(s/60)+":"+pad(s%60);}
 function tPct(){return T.total?Math.max(0,Math.min(100,tLeft()/T.total*100)):0;}
-function timerHTML(big){
+function timerHTML(big){return timerHTMLx(big);}
+function timerHTMLraw(big){
   var s=tLeft();
   return '<div class="timer'+(big?" big":"")+(T.done?" done":"")+'">'+
     '<div class="t-top"><span class="s-lbl">Timer <i>/ Temporizador</i></span>'+(big?"":'<button class="t-expand" data-act="open:timer" aria-label="Full screen timer">⤢</button>')+'</div>'+
@@ -355,6 +356,8 @@ function timerHTML(big){
     '<div class="t-presets">'+[1,3,5,10,15].map(function(m){return '<button data-act="tpreset:'+m+'" class="'+(T.total===m*60?"on":"")+'">'+m+'</button>';}).join("")+'</div>'+
     '<div class="t-ctrl"><button data-act="tminus" aria-label="One minute less">−</button><button class="t-go" data-act="tstart">'+(T.running?"Pause":T.done?"Restart":"Start")+'</button><button data-act="treset">Reset</button><button data-act="tplus" aria-label="One minute more">+</button></div>'+
   '</div>';
+}
+function timerHTMLx(big){return NE(timerHTMLraw(big));
 }
 function refreshTimers(){
   document.querySelectorAll(".timer").forEach(function(el){
@@ -529,7 +532,8 @@ function mainHTML(now,d,n){
     '<div class="tiles">'+tilesHTML(d)+'</div>'+
     '<div class="week">'+weekHTML(n)+'</div>';
 }
-var VIEW=(new URLSearchParams(location.search).get("view")||"").toLowerCase(),ENTRY=VIEW==="entry"||VIEW==="hallway";
+var VIEW=(new URLSearchParams(location.search).get("view")||"").toLowerCase(),ENTRY=VIEW==="entry"||VIEW==="hallway",AGENDA=VIEW==="agenda";
+function NE(h){return AGENDA?String(h).replace(/<i>[^<]*<\/i>/g,""):h;}
 function entryList(){return (st.entryCache&&st.entryCache.length)?st.entryCache:ENTRY_DEFAULT;}
 function matIcon(m){var s=m.toLowerCase();for(var i=0;i<MATERIAL_ICONS.length;i++){if(new RegExp("(^|[^a-z])"+MATERIAL_ICONS[i][0]).test(s))return MATERIAL_ICONS[i][1];}return "📌";}
 var entryKey="",entryMax="";
@@ -680,6 +684,7 @@ function renderEntry(){
 }
 function render(){
   if(ENTRY){renderEntry();return;}
+  if(AGENDA){renderAgenda();return;}
   var now=new Date(),n=currentDayN(now),d=getDay(n);
   $("#side").innerHTML=sideHTML(now);
   $("#mainBody").innerHTML=mainHTML(now,d,n);
@@ -690,6 +695,7 @@ function render(){
 var rulesKey="";
 function rulesList(){return (st.rulesCache&&st.rulesCache.length)?st.rulesCache:RULES_DEFAULT;}
 function renderChyron(){
+  if(AGENDA){renderChyronAgenda();return;}
   var r=rulesList(),k=JSON.stringify(r);if(k===rulesKey)return;rulesKey=k;
   var items=r.map(function(x,i){return '<span class="ch-i"><b>'+(i+1)+'.</b> '+esc(x.rule)+(x.ruleEs?' <i>/ '+esc(x.ruleEs)+'</i>':"")+'</span>';}).join("");
   var chars=r.reduce(function(a,x){return a+x.rule.length+(x.ruleEs||"").length;},0);
@@ -772,7 +778,7 @@ function loadRules(){
 var OV=null,vocabOpen=null,gramShow=false;
 var OVT={donow:["Do Now","Para empezar"],agenda:["Agenda","Agenda"],target:["Learning Target","Meta de aprendizaje"],clo:["Language Objective","Objetivo de lenguaje"],standards:["Standards","Estándares"],
   task:["Today's Task","Tarea de hoy"],criteria:["Success Criteria","Criterios de éxito"],vocab:["Vocabulary","Vocabulario"],grammar:["Grammar","Gramática"],exit:["Exit Ticket","Boleto de salida"],
-  seating:["Seating Chart","Mapa de asientos"],quill:["Quill Leaderboard","Tabla de líderes de Quill"],more:["More","Más"],sounds:["Sounds","Sonidos"],bell:["Bellringers","Actividades de inicio"],video:["Video","Video"],rules:["Rules & Routines","Reglas y rutinas"],annotate:["Annotation Key","Clave de anotación"],timer:["Timer","Temporizador"],settings:["Settings","Ajustes"]};
+  seating:["Seating Chart","Mapa de asientos"],warmup:["Warm-Up",""],drbig:["ELA Daily Review",""],quill:["Quill Leaderboard","Tabla de líderes de Quill"],more:["More","Más"],sounds:["Sounds","Sonidos"],bell:["Bellringers","Actividades de inicio"],video:["Video","Video"],rules:["Rules & Routines","Reglas y rutinas"],annotate:["Annotation Key","Clave de anotación"],timer:["Timer","Temporizador"],settings:["Settings","Ajustes"]};
 function seatEmbed(u){
   var m=u.match(/docs\.google\.com\/presentation\/d\/([^\/?#]+)/);
   return m?"https://docs.google.com/presentation/d/"+m[1]+"/embed?start=false&loop=false&delayms=600000":u;
@@ -806,7 +812,7 @@ function vocabBody(d){
 function settingsBody(now){
   var n=currentDayN(now),nums=dayNums(),d=getDay(n);
   var secs=[{id:"auto",l:"Auto"}].concat(SECTIONS.map(function(s){return {id:s.id,l:s.id+" · "+s.period};}));
-  return '<div class="set">'+
+  return '<div class="set">'+(AGENDA?agendaSettings(now):"")+
     '<div class="set-row"><div class="set-l">Lesson day</div><div class="set-c"><button data-act="day:prev" aria-label="Previous day">‹</button><span class="set-v">Day '+n+' of '+nums.length+(d.date?" · "+fmtDt(d.date):"")+'</span><button data-act="day:next" aria-label="Next day">›</button><button class="'+(st.day==="auto"?"on":"")+'" data-act="day:auto">Today (auto)</button></div></div>'+
     '<div class="set-row"><div class="set-l">Class section</div><div class="set-c">'+secs.map(function(o){return '<button class="'+(st.section===o.id?"on":"")+'" data-act="section:'+o.id+'">'+esc(o.l)+'</button>';}).join("")+'</div></div>'+
     '<div class="set-row"><div class="set-l">Timer sound</div><div class="set-c">'+SOUNDS.map(function(s){return '<button class="'+(st.sound===s[0]?"on":"")+'" data-act="sound:'+s[0]+'">'+s[1]+'</button>';}).join("")+'<button data-act="soundtest">▶ Test</button></div></div>'+
@@ -814,6 +820,7 @@ function settingsBody(now){
     '<div class="set-row"><div class="set-l">Video link</div><div class="set-c colm"><input id="vidIn" value="'+esc(st.videoUrl||CLASS_INFO.videoUrl)+'" placeholder="Paste a YouTube link"><div class="set-c"><button data-act="vidsave">Save</button><button data-act="open:video">▶ Play</button><span class="set-note">A videoUrl in the Sheet for a day plays instead on that day.</span></div></div></div>'+
     '<div class="set-row"><div class="set-l">Seating chart link</div><div class="set-c colm"><input id="seatIn" value="'+esc(st.seatingUrl||CLASS_INFO.seatingUrl)+'"><div class="set-c"><button data-act="seatsave">Save</button></div></div></div>'+
     '<div class="set-row"><div class="set-l">Hallway iPad view</div><div class="set-c colm"><div class="set-help">Open this link on the iPad and bookmark it: <b>'+esc(location.origin+location.pathname)+'?view=entry</b></div><div class="set-c"><a class="ov-link" style="background:var(--maroon);color:#fff" href="?view=entry" target="_blank" rel="noopener">Open hallway view</a></div></div></div>'+
+    (AGENDA?"":'<div class="set-row"><div class="set-l">Agenda view</div><div class="set-c colm"><div class="set-help">Start and end of class view: <b>'+esc(location.origin+location.pathname)+'?view=agenda</b></div><div class="set-c"><a class="ov-link" style="background:var(--maroon);color:#fff" href="?view=agenda" target="_blank" rel="noopener">Open agenda view</a></div></div></div>')+
     '<div class="set-row"><div class="set-l">Screen</div><div class="set-c"><button data-act="fullscreen">Full screen browser</button></div></div>'+
     '<div class="set-row"><div class="set-l">Screen size</div><div class="set-c"><button data-act="zoom:out" aria-label="Smaller">−</button><span class="set-v">'+Math.round((st.zoom||1)*100)+'%</span><button data-act="zoom:in" aria-label="Bigger">+</button><button data-act="zoom:auto">Fit (100%)</button><span class="set-note">Screen reads as '+viewSize().w+' × '+viewSize().h+'</span></div></div>'+
   '</div>';
@@ -846,6 +853,8 @@ function ovBody(id,d,now){
     case "quill":return quillBody();
     case "more":return '<div class="mo">'+MORE.map(function(m){return '<button class="mo-b" data-act="open:'+m[0]+'"><span class="mo-ic">'+m[3]+'</span><span class="mo-t">'+m[1]+'</span><i>'+m[2]+'</i><span class="mo-p">'+tilePreview(m[0],getDay(currentDayN(new Date())))+'</span></button>';}).join("")+'</div>';
     case "settings":return settingsBody(now);
+    case "warmup":return warmBody(now);
+    case "drbig":return drFrame(now,true);
   }
   return "";
 }
@@ -855,8 +864,9 @@ function renderOv(){
   var now=new Date(),d=getDay(currentDayN(now)),t=OVT[OV];
   el.className="on";
   el.innerHTML='<div class="ov-back" data-act="backdrop"><div class="ov-panel ov-'+OV+'" data-act="noop" role="dialog" aria-label="'+esc(t[0])+'">'+
-    '<header class="ov-h"><span class="ov-t">'+t[0]+'</span><span class="ov-es">'+t[1]+'</span><span class="h-sp"></span>'+ovRight(OV,d)+'<button class="ov-x" data-act="close" aria-label="Close">✕</button></header>'+
+    '<header class="ov-h"><span class="ov-t">'+t[0]+'</span><span class="ov-es">'+(AGENDA?"":t[1])+'</span><span class="h-sp"></span>'+ovRight(OV,d)+'<button class="ov-x" data-act="close" aria-label="Close">✕</button></header>'+
     '<div class="ov-b">'+ovBody(OV,d,now)+'</div></div></div>';
+  if(AGENDA)el.innerHTML=NE(el.innerHTML);
   fitAll(el);
 }
 function openOv(id){OV=id;quillEdit=false;vocabOpen=null;gramShow=false;renderOv();}
@@ -947,6 +957,10 @@ function act(a,el,e){
     case "fullscreen":var r=document.documentElement;(r.requestFullscreen||r.webkitRequestFullscreen||function(){}).call(r);return;
     case "vocab":vocabOpen=decodeURIComponent(a.slice(6));renderOv();return;
     case "gramshow":gramShow=!gramShow;renderOv();return;
+    case "drkey":drKey=!drKey;drDay=null;render();return;
+    case "drday":drDay=+p[1];render();if(OV==="drbig")renderOv();return;
+    case "drweek":drWeek(p[1]);return;
+    case "warmsave":st.warmUrl=$("#warmIn").value.trim();save();render();renderOv();return;
   }
 }
 document.addEventListener("click",function(e){
@@ -976,14 +990,151 @@ document.addEventListener("fullscreenchange",function(){setTimeout(scaleBoard,30
 if(window.visualViewport)visualViewport.addEventListener("resize",function(){scaleBoard();});
 setInterval(scaleBoard,2000);
 
+// ---------- Agenda view (?view=agenda) ----------
+var drKey=false,drDay=null,lastPh="",annCache=null,ruleIdx=0,ruleTimer=null;
+var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function atTime(now,hm){var p=hm.split(":");return new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0],+p[1],0,0);}
+function schoolDay(now){var w=now.getDay();return w>0&&w<6&&NO_CLASS.indexOf(ymd(now))<0&&!!DR_WEEKS[ymd(mondayOf(now))];}
+function drMonday(now){
+  var mon=ymd(mondayOf(now)),o=st.drOver;
+  if(o&&o.forMon===mon&&DR_WEEKS[o.use])return o.use;
+  return mon;
+}
+function drInfo(now){
+  var key=drMonday(now),e=DR_WEEKS[key],w=now.getDay();
+  return {key:key,e:e,today:(w>=1&&w<=5)?w:null,over:key!==ymd(mondayOf(now))};
+}
+function drWeek(dir){
+  var mon=ymd(mondayOf(new Date())),keys=Object.keys(DR_WEEKS).sort();
+  if(dir==="auto"){delete st.drOver;save();render();renderOv();return;}
+  var cur=drMonday(new Date()),i=keys.indexOf(cur);
+  if(i<0){i=0;for(var k=0;k<keys.length;k++)if(keys[k]<=mon)i=k;}
+  i=Math.max(0,Math.min(keys.length-1,i+(dir==="next"?1:-1)));
+  st.drOver={forMon:mon,use:keys[i]};save();render();renderOv();
+}
+function drLabel(e){return e?e.m+" Week "+e.w:"No Daily Review this week";}
+function drSlide(now){
+  var i=drInfo(now),day=drDay||i.today||1;
+  return {i:i,day:day,slide:drKey?day+5:day};
+}
+function drSrc(now){
+  var x=drSlide(now);if(!x.i.e||!x.i.e.deck)return "";
+  return "https://docs.google.com/presentation/d/"+x.i.e.deck+"/embed?start=false&loop=false&delayms=3600000&rm=minimal&slide=id.p"+x.slide;
+}
+function drFrame(now,big){
+  var x=drSlide(now),u=drSrc(now);
+  if(!x.i.e)return '<div class="dr-msg">No ELA Daily Review this week.</div>';
+  if(!x.i.e.deck)return '<div class="dr-msg">'+esc(drLabel(x.i.e))+' is not added yet.</div>';
+  if(!x.i.today&&!drDay&&!big)return '<div class="dr-msg">No school today.</div>';
+  return '<iframe class="dr-frame'+(big?" big":"")+'" src="'+esc(u)+'" title="ELA Daily Review" allowfullscreen></iframe>';
+}
+function drHead(now){
+  var x=drSlide(now),tabs="";
+  if(drKey)tabs='<span class="dr-tabs">'+[1,2,3,4,5].map(function(k){return '<button class="'+(x.day===k?"on":"")+'" data-act="drday:'+k+'">'+DAYS[k].slice(0,3)+'</button>';}).join("")+'</span>';
+  return '<span class="h-t">'+(drKey?"Answer Key":"ELA Daily Review")+'</span><span class="dr-sub">'+esc(drLabel(x.i.e))+(x.i.e?" · "+DAYS[x.day]:"")+'</span><span class="h-sp"></span>'+tabs+
+    (x.i.e&&x.i.e.deck?'<button class="h-btn" data-act="drkey">'+(drKey?"Back to page":"Answer key")+'</button><button class="h-btn h-bell" data-act="open:drbig" aria-label="Full screen">⤢</button>':"");
+}
+function phaseNow(now){
+  if(!schoolDay(now))return null;
+  var s=sectionInfo(now);if(!s.sec||s.minsIn==null)return null;
+  var a=atTime(now,s.sec.start),b=atTime(now,s.sec.end),since=(now-a)/1000,left=(b-now)/1000,k=s.sec.id+ymd(now);
+  if(since<120)return {id:"settle"+k,label:"Get seated and get started",end:+a+120000,total:120};
+  if(since<600)return {id:"review"+k,label:"ELA Daily Review",end:+a+600000,total:480};
+  if(left<=180)return {id:"line"+k,step:2,label:"Wait to be released to line up",end:+b,total:180};
+  if(left<=300)return {id:"clean"+k,step:1,label:"Clean Up and Pack Up",end:+b-180000,total:120};
+  if(left<=600)return {id:"wrap"+k,step:0,label:"Wrap up",end:+b-300000,total:300};
+  return {id:"work"+k,label:""};
+}
+function agendaTick(){
+  var now=new Date(),p=phaseNow(now),k=p?p.id:"none";
+  if(k===lastPh)return;
+  var first=lastPh==="";lastPh=k;
+  if(p&&p.end&&p.end>+now){T.total=p.total;T.endAt=p.end;T.left=Math.ceil((p.end-now)/1000);T.running=true;T.done=false;refreshTimers();}
+  if(!first||p)render();
+}
+function annList2(now){
+  var t=ymd(now),soon=new Date(now);soon.setDate(soon.getDate()+14);var s2=ymd(soon),out=[];
+  (annCache||[]).forEach(function(a){if((!a.start||a.start<=t)&&(!a.end||a.end>=t))out.push({text:a.text,when:""});});
+  SCHOOL_EVENTS.forEach(function(e){if(e.end>=t&&e.start<=s2){
+    var a=parseYmd(e.start),b=parseYmd(e.end),f=function(d){return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});};
+    out.push({text:e.text,when:e.start<=t?(e.end===e.start?"Today":"Now through "+f(b)):(e.start===e.end?f(a):f(a)+" to "+f(b))});}});
+  return out;
+}
+function annUrl(){var u=sheetUrl();return /\/gviz\/tq/.test(u)?u+"&sheet=Announcements":"";}
+function loadAnnouncements(){
+  var u=annUrl();if(!u)return;
+  fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+    if(/^\s*</.test(t))throw 0;
+    var rows=parseCSV(t),head=(rows.shift()||[]).map(function(h){return h.trim().toLowerCase();});
+    var ti=head.indexOf("text"),si=head.indexOf("start"),ei=head.indexOf("end");if(ti<0)throw 0;
+    annCache=rows.map(function(r){return {text:String(r[ti]||"").trim(),start:si>-1?normDate(r[si]):"",end:ei>-1?normDate(r[ei]):""};}).filter(function(x){return x.text;});
+    render();
+  }).catch(function(){});
+}
+function agAgenda(d,minsIn){
+  return agendaItems(d).map(function(it){
+    var on=minsIn!=null&&it.a!=null&&minsIn>=it.a&&minsIn<it.b;
+    return '<div class="ag'+(on?" now":"")+'"><span class="ag-t">'+(it.a!=null?it.a+"-"+it.b+" min":"")+'</span><span class="ag-en">'+esc(it.en)+'</span>'+(on?'<span class="ag-left">'+(it.b-minsIn)+' min left</span>':"")+'</div>';
+  }).join("");
+}
+function agCard(cls,title,body,right){return '<section class="card '+cls+'"><header class="card-h"><span class="h-t">'+title+'</span><span class="h-sp"></span>'+(right||"")+'</header><div class="card-b">'+body+'</div></section>';}
+function closingCard(p){
+  return agCard("ag-close","Closing",'<div class="cl">'+CLOSING_STEPS.map(function(c,i){
+    return '<div class="cl-s'+(p.step===i?" on":"")+'"><div class="cl-h"><span>'+(c.to?c.from+" to "+c.to+" min left":"Last "+c.from+" min")+'</span><b>'+esc(c.title)+'</b></div>'+(p.step===i?'<ul>'+c.items.map(function(t){return '<li>'+esc(t)+'</li>';}).join("")+'</ul>':"")+'</div>';
+  }).join("")+'</div>');
+}
+function warmBody(now){
+  var u=safeUrl(st.warmUrl),m=u.match(/docs\.google\.com\/presentation\/d\/([^\/?#]+)/),w=now.getDay();
+  if(!m)return '<div class="vd-empty">Paste this week\'s warm-up deck link in Settings.</div>';
+  var n=(w>=1&&w<=4)?w:1;
+  return '<iframe class="seat-frame" src="https://docs.google.com/presentation/d/'+m[1]+'/embed?start=false&loop=false&delayms=3600000#slide='+n+'" title="Warm-Up" allowfullscreen></iframe>';
+}
+function agendaSettings(now){
+  var i=drInfo(now),keys=Object.keys(DR_WEEKS).sort();
+  return '<div class="set-row"><div class="set-l">Daily Review week</div><div class="set-c"><button data-act="drweek:prev" aria-label="Earlier week">‹</button><span class="set-v">'+esc(drLabel(i.e))+(i.over?"":" (auto)")+'</span><button data-act="drweek:next" aria-label="Later week">›</button><button class="'+(i.over?"":"on")+'" data-act="drweek:auto">Auto</button><span class="set-note">A change lasts until Sunday, then it goes back to auto.</span></div></div>'+
+    '<div class="set-row"><div class="set-l">Warm-up deck</div><div class="set-c colm"><input id="warmIn" value="'+esc(st.warmUrl||"")+'" placeholder="Paste this week\'s warm-up deck link"><div class="set-c"><button data-act="warmsave">Save</button><span class="set-note">Opens Monday to Thursday on that day\'s slide (slide 1 to 4).</span></div></div></div>';
+}
+function agendaSide(now){
+  return NE(sideHTML(now)).replace(/<div><div class="s-unitname">[\s\S]*?<div class="s-eqes">[^<]*<\/div><\/div>/,"");
+}
+var drSrcKey="";
+function renderAgenda(){
+  var now=new Date(),n=currentDayN(now),d=getDay(n),s=sectionInfo(now),p=phaseNow(now),w=now.getDay();
+  $("#side").innerHTML=agendaSide(now);
+  var mb=$("#mainBody");
+  if(!$("#agHead")){mb.innerHTML='<div id="agHead" class="ag-head"></div><div class="ag-grid"><div class="ag-l"><section class="card dr"><header class="card-h" id="drHead"></header><div class="dr-b" id="drBody"></div></section><div class="ag-btns" id="agBtns"></div></div><div class="ag-r" id="agRight"></div></div><div class="week" id="agWeek"></div>';drSrcKey="";}
+  $("#agHead").innerHTML='<span class="ag-today">Today is '+now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+'</span>'+(p&&p.label?'<span class="ag-phase">'+esc(p.label)+'</span>':"");
+  $("#drHead").innerHTML=drHead(now);
+  var k=drSrc(now)+"|"+drFrame(now,false).slice(0,40);if(k!==drSrcKey){drSrcKey=k;$("#drBody").innerHTML=drFrame(now,false);}
+  var mats=String(d.materials||"").split(",").map(function(x){return x.trim();}).filter(Boolean);
+  var ann=annList2(now);
+  $("#agBtns").innerHTML=(w>=1&&w<=4?'<button class="ag-b" data-act="open:warmup"><span>☀️</span>Warm-Up</button>':"")+
+    '<button class="ag-b" data-act="open:seating"><span>🪑</span>Seating Chart</button><button class="ag-b" data-act="open:sounds"><span>🔔</span>Sounds</button>'+
+    '<button class="ag-q" data-act="open:quill"><b>Quill Leaders</b><span>'+NE(quillPreview())+'</span></button>';
+  $("#agRight").innerHTML=(p&&p.step!=null?closingCard(p):agCard("ag-agenda","Agenda",agAgenda(d,s.minsIn)))+
+    (p&&p.step!=null?"":agCard("ag-need","You Need",mats.length?'<div class="nd">'+mats.map(function(m){return '<span class="nd-i"><span>'+matIcon(m)+'</span>'+esc(m)+'</span>';}).join("")+'</div>':'<div class="ph">Nothing extra today</div>'))+
+    agCard("ag-ann","Announcements",ann.length?'<div class="an2">'+ann.map(function(a){return '<div class="an2-i">'+(a.when?'<span>'+esc(a.when)+'</span>':"")+'<b>'+esc(a.text)+'</b></div>';}).join("")+'</div>':'<div class="ph">No announcements</div>');
+  var wa=weekAnchor;if(!wa)weekAnchor=now;
+  $("#agWeek").innerHTML=NE(weekHTML(n)).replace(/<span class="wk-no">No class\s*<\/span>/g,"");
+  weekAnchor=wa;
+}
+function renderChyronAgenda(){
+  var r=rulesList();if(!r.length)return;ruleIdx=ruleIdx%r.length;
+  if(!$("#chOne"))$("#chyron").innerHTML='<div class="ch-l">Rules &amp; Routines</div><div class="ch-one" id="chOne"></div>';
+  $("#chOne").innerHTML='<b>'+(ruleIdx+1)+'.</b> '+esc(r[ruleIdx].rule);
+  if(!ruleTimer)ruleTimer=setInterval(function(){ruleIdx++;renderChyronAgenda();},8000);
+}
+
 // ---------- start ----------
 if(ENTRY)document.body.classList.add("entry");
+if(AGENDA){document.body.classList.add("agenda");loadAnnouncements();setInterval(loadAnnouncements,5*60*1000);}
 importSeatsFromHash();
 scaleBoard(true);render();renderChyron();loadSheet();loadRules();loadAnnotations();loadEntry();loadBells();loadQuill();
 setInterval(function(){loadSheet();loadRules();loadAnnotations();loadEntry();loadBells();loadQuill();},5*60*1000);
 var lastMin=new Date().getMinutes();
 setInterval(function(){
   tickTimers();
+  if(AGENDA)agendaTick();
   var m=new Date().getMinutes();
   if(m!==lastMin){lastMin=m;render();}
 },250);

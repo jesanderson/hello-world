@@ -382,3 +382,67 @@ function baseDay(n){
 }
 
 if(typeof module!=="undefined")module.exports={CLASS_INFO:CLASS_INFO,U2:U2,SHEET_COLUMNS:SHEET_COLUMNS,baseDay:baseDay};
+
+// ---------- Agenda view (?view=agenda) ----------
+// ELA Daily Review: the Monday of each school week, its month and week, and the Google Slides deck for that week.
+// Each deck: slides 1 to 5 are Monday to Friday, slides 6 to 10 are the answer keys. Vacation weeks are left out.
+var DR_WEEKS={
+  "2026-11-30":{m:"December",w:1,deck:"1-ljWEsNJhD_OnL6u__Y_JiXAXE1qkwM-wHD8LeQJoDc"},
+  "2026-12-07":{m:"December",w:2,deck:"1Cj0xVpnqRICO78oHeuNbZ4-BdpYRTDyFdlfqvk1PVYQ"},
+  "2026-12-14":{m:"December",w:3,deck:"1P1dLuDlES9xJTPb0FkCqb-y6iVSd8M94QIhudwnVBc4"},
+  "2027-01-04":{m:"January",w:1,deck:""},
+  "2027-01-11":{m:"January",w:2,deck:""},
+  "2027-01-18":{m:"January",w:3,deck:""},
+  "2027-01-25":{m:"January",w:4,deck:""},
+  "2027-02-01":{m:"February",w:1,deck:""},
+  "2027-02-08":{m:"February",w:2,deck:""},
+  "2027-02-15":{m:"February",w:3,deck:""},
+  "2027-02-22":{m:"February",w:4,deck:""},
+  "2027-03-01":{m:"March",w:1,deck:""},
+  "2027-03-08":{m:"March",w:2,deck:""},
+  "2027-03-22":{m:"March",w:3,deck:""},
+  "2027-03-29":{m:"April",w:1,deck:""},
+  "2027-04-05":{m:"April",w:2,deck:""},
+  "2027-04-12":{m:"April",w:3,deck:""},
+  "2027-04-19":{m:"April",w:4,deck:""},
+  "2027-04-26":{m:"April",w:5,deck:""},
+  "2027-05-03":{m:"May",w:1,deck:""},
+  "2027-05-10":{m:"May",w:2,deck:""},
+  "2027-05-17":{m:"May",w:3,deck:""},
+  "2027-05-24":{m:"May",w:4,deck:""}
+};
+// Days with no classes, from the East MS Important Dates Calendar 2026-27.
+var NO_CLASS=["2026-12-18","2027-01-01","2027-01-04","2027-01-18","2027-02-15","2027-03-12","2027-04-23","2027-05-03","2027-05-28"];
+// East MS Important Dates Calendar 2026-27. Shown in Announcements from two weeks ahead until they pass.
+var SCHOOL_EVENTS=[
+  {start:"2026-11-30",end:"2026-11-30",text:"Unit 3 launch"},
+  {start:"2026-12-01",end:"2026-12-01",text:"Picture Day"},
+  {start:"2026-12-04",end:"2026-12-04",text:"STAR Testing"},
+  {start:"2026-12-17",end:"2026-12-17",text:"Grades due"},
+  {start:"2026-12-18",end:"2026-12-18",text:"Educator Workday, no classes"},
+  {start:"2026-12-21",end:"2027-01-01",text:"Winter vacation"},
+  {start:"2027-01-04",end:"2027-01-04",text:"Professional Release Day, no classes"},
+  {start:"2027-01-11",end:"2027-02-12",text:"ACCESS testing window"},
+  {start:"2027-01-18",end:"2027-01-18",text:"Martin Luther King Jr. Day, no classes"},
+  {start:"2027-02-11",end:"2027-02-11",text:"Parent Teacher Conferences, 5:00 to 7:30"},
+  {start:"2027-02-15",end:"2027-02-15",text:"Presidents' Day, no classes"},
+  {start:"2027-02-19",end:"2027-02-19",text:"Eagles Market"},
+  {start:"2027-02-24",end:"2027-02-24",text:"Family Night: Content Showcase"},
+  {start:"2027-03-12",end:"2027-03-12",text:"Educator Workday, no classes"},
+  {start:"2027-03-15",end:"2027-03-19",text:"Spring vacation"},
+  {start:"2027-03-26",end:"2027-03-26",text:"Eagles Market"},
+  {start:"2027-04-01",end:"2027-04-01",text:"East Career Fair"},
+  {start:"2027-04-05",end:"2027-04-23",text:"CMAS testing"},
+  {start:"2027-04-22",end:"2027-04-22",text:"Multicultural Festival"},
+  {start:"2027-04-23",end:"2027-04-23",text:"Professional Release Day, no classes"},
+  {start:"2027-04-26",end:"2027-05-07",text:"Star Reading and Math testing"},
+  {start:"2027-05-03",end:"2027-05-03",text:"Conference Exchange, no classes"},
+  {start:"2027-05-21",end:"2027-05-21",text:"Eagles Market"},
+  {start:"2027-05-27",end:"2027-05-27",text:"Last day of school for 6th grade"}
+];
+// Closing routine, by minutes left in class.
+var CLOSING_STEPS=[
+  {from:10,to:5,title:"Wrap up",items:["Get ready to share","Discuss homework and check for understanding","Review tomorrow","Reminders"]},
+  {from:5,to:3,title:"Clean Up and Pack Up",items:["Clean your area","Turn in your work","Pack up your things"]},
+  {from:3,to:0,title:"Wait to be released to line up",items:["Stay in your seat until you are released"]}
+];
