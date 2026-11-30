@@ -617,7 +617,7 @@ function mainHTML(now,d,n){
     '<div class="tiles">'+tilesHTML(d)+'</div>'+
     '<div class="week">'+weekHTML(n)+'</div>';
 }
-var VIEW=(new URLSearchParams(location.search).get("view")||"").toLowerCase(),ENTRY=VIEW==="entry"||VIEW==="hallway",AGENDA=VIEW==="agenda";
+var VIEW=(new URLSearchParams(location.search).get("view")||"").toLowerCase(),ENTRY=VIEW==="entry"||VIEW==="hallway",AGENDA=!ENTRY&&VIEW!=="full"&&VIEW!=="classic";
 // Spanish is off unless CLASS_INFO.spanish is true. NE() strips the Spanish (<i>) parts of any HTML.
 var ES=CLASS_INFO.spanish===true;
 function NE(h){return (AGENDA||!ES)?String(h).replace(/<i>[^<]*<\/i>/g,""):h;}
@@ -915,7 +915,7 @@ function settingsBody(now){
     '<div class="set-row"><div class="set-l">Video link</div><div class="set-c colm"><input id="vidIn" value="'+esc(st.videoUrl||CLASS_INFO.videoUrl)+'" placeholder="Paste a YouTube link"><div class="set-c"><button data-act="vidsave">Save</button><button data-act="open:video">▶ Play</button><span class="set-note">A videoUrl in the Sheet for a day plays instead on that day.</span></div></div></div>'+
     '<div class="set-row"><div class="set-l">Seating chart link</div><div class="set-c colm"><input id="seatIn" value="'+esc(st.seatingUrl||CLASS_INFO.seatingUrl)+'"><div class="set-c"><button data-act="seatsave">Save</button></div></div></div>'+
     '<div class="set-row"><div class="set-l">Hallway iPad view</div><div class="set-c colm"><div class="set-help">Open this link on the iPad and bookmark it: <b>'+esc(location.origin+location.pathname)+'?view=entry</b></div><div class="set-c"><a class="ov-link" style="background:var(--maroon);color:#fff" href="?view=entry" target="_blank" rel="noopener">Open hallway view</a></div></div></div>'+
-    (AGENDA?"":'<div class="set-row"><div class="set-l">Agenda view</div><div class="set-c colm"><div class="set-help">Start and end of class view: <b>'+esc(location.origin+location.pathname)+'?view=agenda</b></div><div class="set-c"><a class="ov-link" style="background:var(--maroon);color:#fff" href="?view=agenda" target="_blank" rel="noopener">Open agenda view</a></div></div></div>')+
+    '<div class="set-row"><div class="set-l">'+(AGENDA?"Full view":"Daily Review view")+'</div><div class="set-c colm"><div class="set-help">'+(AGENDA?"The older screen with every card: <b>"+esc(location.origin+location.pathname)+"?view=full</b>":"The main Daily Review screen: <b>"+esc(location.origin+location.pathname)+"</b>")+'</div><div class="set-c"><a class="ov-link" style="background:var(--maroon);color:#fff" href="'+(AGENDA?"?view=full":"./")+'">Open</a></div></div></div>'+
     '<div class="set-row"><div class="set-l">Screen</div><div class="set-c"><button data-act="fullscreen">Full screen browser</button></div></div>'+
     '<div class="set-row"><div class="set-l">Screen size</div><div class="set-c"><button data-act="zoom:out" aria-label="Smaller">−</button><span class="set-v">'+Math.round((st.zoom||1)*100)+'%</span><button data-act="zoom:in" aria-label="Bigger">+</button><button data-act="zoom:auto">Fit (100%)</button><span class="set-note">Screen reads as '+viewSize().w+' × '+viewSize().h+'</span></div></div>'+
   '</div>';
@@ -1094,7 +1094,7 @@ document.addEventListener("fullscreenchange",function(){setTimeout(scaleBoard,30
 if(window.visualViewport)visualViewport.addEventListener("resize",function(){scaleBoard();});
 setInterval(scaleBoard,2000);
 
-// ---------- Agenda view (?view=agenda) ----------
+// ---------- Daily Review view (the default screen; ?view=full shows the older all-cards screen) ----------
 var drKey=false,drDay=null,lastPh="",annCache=null,ruleIdx=0,ruleTimer=null;
 var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 function atTime(now,hm){var p=hm.split(":");return new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0],+p[1],0,0);}
