@@ -20,20 +20,20 @@ var CLASS_INFO={
 var SLIDE_DECKS=[
   // Week 1
   {date:"2026-11-30",label:"Big Idea and Background Knowledge",
-   teacher:"https://docs.google.com/presentation/d/1HjExBmMBkI0J4lDMewsns6Y4tQCVpr81aCn6nSCIGh4/edit",
-   student:"https://docs.google.com/presentation/d/1I3MdtnT5tu_RULkedjdKjqxnB4e0IuHPpKSnF3OPX-A/edit"},
+   teacher:"https://docs.google.com/presentation/d/1vhoycxggnamkkvyVjuY1bqaMY2Fd66qSphOraWq69AU/edit",
+   student:"https://docs.google.com/presentation/d/1bhGRLOouB1jYkskwQSeIm9CEBiUOEr-_qLtTm_-92gM/edit"},
   {date:"2026-12-01",label:"Vocabulary and Informational Text",
-   teacher:"https://docs.google.com/presentation/d/1HCrplHRU3Farg_BNLVDdCMeWUWf-olJ90ATwYUyOdx8/edit",
-   student:"https://docs.google.com/presentation/d/110F9wOmAns91WJ4WNLhyk0EekdGXlbx9MpQn0nHwK08/edit"},
+   teacher:"https://docs.google.com/presentation/d/1QLtTU4oLXiLAhRjmCJVU3gBc4ZvI9kFV1m9Z86MKDEQ/edit",
+   student:"https://docs.google.com/presentation/d/1MEyFDMok3EeFmiu2AsqDx322cgwzzp02rzKRnIMq5oI/edit"},
   {date:"2026-12-02",label:"Perseus First Read",
-   teacher:"https://docs.google.com/presentation/d/1-I8ZlZrEfbaqLz6Le3hXDF_8-5WhdadTEkpeByQEyr8/edit",
-   student:"https://docs.google.com/presentation/d/1iy7DBicafuFpoxt_UputdkX6ZiaINExlFOcNBCXTvVc/edit"},
+   teacher:"https://docs.google.com/presentation/d/1HIjt2Y6NkB_fV_A1Y_PqYjFCLA4eD9rQoQ-3u7P79b8/edit",
+   student:"https://docs.google.com/presentation/d/1alxB1uG8elRGYkej9JTpan_Kg4RiiR6MmncUUFrwGCg/edit"},
   {date:"2026-12-03",label:"Perseus Character",
-   teacher:"https://docs.google.com/presentation/d/1fAo8T1gkQ8hTAgrbZ5GowEqX60yWeCOdPIsLNj3idEc/edit",
-   student:"https://docs.google.com/presentation/d/1w-mE17zHZ_KICbSX2R8-x0ODRMJMjtXIKy0mzBHRYVA/edit"},
+   teacher:"https://docs.google.com/presentation/d/1t_HSZTIoctQb8dHmE4OAiWnnLmAE87KfNbU7_ElIagU/edit",
+   student:"https://docs.google.com/presentation/d/1euNgHjSOdn-nyYIPYKN3Hw_aYD6KmEt1q_6tpKI4r4g/edit"},
   {date:"2026-12-04",label:"Winter STAR Reading",
-   teacher:"https://docs.google.com/presentation/d/1P6DR_wqBOsUaZG3KnvKXmrb249GqCYxV9uITR7eNPxk/edit",
-   student:"https://docs.google.com/presentation/d/1n6-g_7bAZeHtnHLZJkVc6X0KYZPAal6OuHHt7tRkeOE/edit"}
+   teacher:"https://docs.google.com/presentation/d/1qeXNIBRxpgZAPbF-GpiGAtUwhzYFJuzPi8EmGiWnOS0/edit",
+   student:"https://docs.google.com/presentation/d/1ExHp8dNwxUpzI45cEhvd9B8nubdkKp8uxZKSrO3643Q/edit"}
 ];
 
 // Leaderboards. Each one reads a tab of the same name in the Sheet, or can be typed in on the board.
