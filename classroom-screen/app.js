@@ -600,7 +600,7 @@ function sideHTML(now){
     '<button class="s-box s-cares" data-act="cares"><div class="s-lbl">CARES Focus <i>/ Enfoque CARES</i></div><div class="s-cv">'+esc(st.cares)+'</div><div class="s-ces">'+esc(CARES_ES[st.cares]||"")+'</div></button>'+
     '<div class="s-box"><div class="s-lbl">Voice Level <i>/ Nivel de voz</i></div><div class="v-btns">'+
       VOICE_LEVELS.map(function(v){return '<button data-act="voice:'+v.level+'" class="v-b v'+v.level+(v.level===st.voice?" on":"")+'">'+v.level+'</button>';}).join("")+
-    '</div><div class="v-name">'+vl.level+' · '+esc(vl.label)+' <i>/ '+esc(vl.es)+'</i></div><div class="v-desc">'+esc(vl.desc)+' <i>'+esc(vl.descEs)+'</i></div></div>'+
+    '</div><div class="v-name">'+(vl.icon?'<span class="v-ic" aria-hidden="true">'+vl.icon+'</span>':"")+vl.level+' · '+esc(vl.label)+' <i>/ '+esc(vl.es)+'</i></div><div class="v-desc">'+esc(vl.desc)+' <i>'+esc(vl.descEs)+'</i></div></div>'+
     timerHTML(false)+
     '<div class="s-row"><button class="s-gear" data-act="open:video" aria-label="Video">▶ Video</button><button class="s-gear s-lb" data-act="open:quill">🏆 Leaders</button><button class="s-gear s-fin" data-act="open:finish">⭐ Done?</button><button class="s-gear" data-act="open:settings" aria-label="Settings">⚙</button></div>';
 }
@@ -1175,16 +1175,28 @@ function loadAnnouncements(){
     render();
   }).catch(function(){});
 }
+function kwIcon(list,t,dflt){t=String(t).toLowerCase();for(var i=0;i<list.length;i++)if(t.indexOf(list[i][0])>-1)return list[i];return dflt;}
 function agAgenda(d,minsIn){
   return agendaItems(d).map(function(it){
     var on=minsIn!=null&&it.a!=null&&minsIn>=it.a&&minsIn<it.b;
-    return '<div class="ag'+(on?" now":"")+'"><span class="ag-t">'+(it.a!=null?it.a+"-"+it.b+" min":"")+'</span><span class="ag-en">'+esc(it.en)+'</span>'+(on?'<span class="ag-left">'+(it.b-minsIn)+' min left</span>':"")+'</div>';
+    return '<div class="ag ag2'+(on?" now":"")+'"><span class="ag-ic" aria-hidden="true">'+kwIcon(AGENDA_ICONS,it.en,["","📌"])[1]+'</span><span class="ag-en">'+esc(it.en)+'</span><span class="ag-t">'+(on?(it.b-minsIn)+' min left':(it.a!=null?(it.b-it.a)+" min":""))+'</span></div>';
+  }).join("");
+}
+function agWeekHTML(now){
+  var mon=mondayOf(now),today=ymd(now);
+  return '<div class="wk-l"><span class="wk-home">This Week</span></div>'+[0,1,2,3,4].map(function(i){
+    var x=new Date(mon);x.setDate(mon.getDate()+i);var k=ymd(x),ev=[];
+    SCHOOL_EVENTS.forEach(function(e){if(e.start===k||(e.start<=k&&e.end>=k&&e.start===e.end))ev.push(kwIcon(EVENT_ICONS,e.text,["","📣",e.text]));});
+    if(!ev.length)SCHOOL_EVENTS.forEach(function(e){if(e.start<k&&e.end>=k)ev.push(kwIcon(EVENT_ICONS,e.text,["","📣",e.text]));});
+    var e0=ev[0];
+    return '<div class="wk wk2'+(k===today?" tod":"")+'"><div class="wk-d"><span>'+(k===today?"Today":["Mon","Tue","Wed","Thu","Fri"][i])+'</span><b>'+x.getDate()+'</b></div>'+
+      (e0?'<div class="wk-ev"><span aria-hidden="true">'+e0[1]+'</span>'+esc(e0[2])+'</div>':"")+'</div>';
   }).join("");
 }
 function agCard(cls,title,body,right){return '<section class="card '+cls+'"><header class="card-h"><span class="h-t">'+title+'</span><span class="h-sp"></span>'+(right||"")+'</header><div class="card-b">'+body+'</div></section>';}
 function closingCard(p){
   return agCard("ag-close","Closing",'<div class="cl">'+CLOSING_STEPS.map(function(c,i){
-    return '<div class="cl-s'+(p.step===i?" on":"")+'"><div class="cl-h"><span>'+(c.to?c.from+" to "+c.to+" min left":"Last "+c.from+" min")+'</span><b>'+esc(c.title)+'</b></div>'+(p.step===i?'<ul>'+c.items.map(function(t){return '<li>'+esc(t)+'</li>';}).join("")+'</ul>':"")+'</div>';
+    return '<div class="cl-s'+(p.step===i?" on":"")+'"><div class="cl-h">'+(c.icon?'<i class="cl-ic" aria-hidden="true">'+c.icon+'</i>':"")+'<b>'+esc(c.title)+'</b><span>'+(c.to?c.from+"-"+c.to+" min":"Last "+c.from)+'</span></div>'+(p.step===i?'<ul>'+c.items.map(function(t){return '<li>'+esc(t)+'</li>';}).join("")+'</ul>':"")+'</div>';
   }).join("")+'</div>');
 }
 function warmBody(now){
@@ -1212,14 +1224,14 @@ function renderAgenda(){
   var k=drSrc(now)+"|"+drFrame(now,false).slice(0,40);if(k!==drSrcKey){drSrcKey=k;$("#drBody").innerHTML=drFrame(now,false);}
   var mats=String(d.materials||"").split(",").map(function(x){return x.trim();}).filter(Boolean);
   var ann=annList2(now);
-  $("#agBtns").innerHTML=(w>=1&&w<=4?'<button class="ag-b" data-act="open:warmup"><span>☀️</span>Warm-Up</button>':"")+
-    '<button class="ag-b" data-act="open:seating"><span>🪑</span>Seating Chart</button><button class="ag-b" data-act="open:sounds"><span>🔔</span>Sounds</button>'+
-    '<button class="ag-b ag-sl" data-act="slides:student"><span>📽️</span>Lesson Slides</button>';
+  $("#agBtns").innerHTML=(w>=1&&w<=4?'<button class="ag-b" data-act="open:warmup"><span aria-hidden="true">☀️</span>Warm-Up</button>':"")+
+    '<button class="ag-b" data-act="open:seating"><span aria-hidden="true">🪑</span>Seats</button><button class="ag-b" data-act="open:sounds"><span aria-hidden="true">🔔</span>Sounds</button>'+
+    '<button class="ag-b ag-sl" data-act="slides:student"><span aria-hidden="true">📽️</span>Slides</button>';
   $("#agRight").innerHTML=(p&&p.step!=null?closingCard(p):agCard("ag-agenda","Agenda",agAgenda(d,s.minsIn)))+
     (p&&p.step!=null?"":agCard("ag-need","You Need",mats.length?'<div class="nd">'+mats.map(function(m){return '<span class="nd-i"><span>'+matIcon(m)+'</span>'+esc(m)+'</span>';}).join("")+'</div>':'<div class="ph">Nothing extra today</div>'))+
-    agCard("ag-ann","Announcements",ann.length?'<div class="an2">'+ann.map(function(a){return '<div class="an2-i">'+(a.when?'<span>'+esc(a.when)+'</span>':"")+'<b>'+esc(a.text)+'</b></div>';}).join("")+'</div>':'<div class="ph">No announcements</div>');
+    agCard("ag-ann","Coming Up",ann.length?'<div class="an2">'+ann.slice(0,3).map(function(a){var ic=kwIcon(EVENT_ICONS,a.text,["","📣",a.text]);return '<div class="an2-i an3"><i aria-hidden="true">'+ic[1]+'</i><div><b>'+esc(ic[2])+'</b>'+(a.when?'<span>'+esc(a.when.replace("Now through","Thru"))+'</span>':"")+'</div></div>';}).join("")+'</div>':'<div class="ph">Nothing new</div>');
   var wa=weekAnchor;if(!wa)weekAnchor=now;
-  $("#agWeek").innerHTML=NE(weekHTML(n)).replace(/<span class="wk-no">No class\s*<\/span>/g,"");
+  $("#agWeek").innerHTML=agWeekHTML(now);
   weekAnchor=wa;
 }
 function renderChyronAgenda(){
