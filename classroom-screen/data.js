@@ -50,6 +50,13 @@ var FINISHERS=[
   {id:"quill",icon:"✍️",title:"Quill",titleEs:"Quill",steps:["Open Quill from Clever.","Finish your next assigned activity.","Read each sentence out loud in your head before you submit."],stepsEs:["Abre Quill desde Clever.","Termina tu próxima actividad.","Lee cada oración en tu mente antes de entregar."]},
   {id:"pbis",icon:"🤝",title:"Help the Room",titleEs:"Ayuda en el salón",steps:["Raise your hand and ask for a job.","Pass out or collect materials, tidy the library, or wipe desks.","Earn PBIS points for helping."],stepsEs:["Levanta la mano y pide un trabajo.","Reparte o recoge materiales, ordena la biblioteca o limpia mesas.","Gana puntos PBIS por ayudar."]}
 ];
+// PBIS notes on the early finishers board. Edit the text here.
+var PBIS_INFO={
+  banner:"December PBIS Raffle! Every week your PBIS points enter you to win a crazy candy cane flavor.",
+  bannerEs:"¡Rifa PBIS de diciembre! Cada semana tus puntos PBIS te dan una oportunidad de ganar un bastón de caramelo de sabor loco.",
+  rules:["Do your class job to earn your weekly PBIS allowance.","Volunteer to help or create your own job.","Good behavior and grades earn promotions."],
+  rulesEs:["Haz tu trabajo de clase para ganar tus puntos PBIS de la semana.","Ofrécete a ayudar o crea tu propio trabajo.","Buen comportamiento y buenas notas te dan ascensos."]
+};
 // Show the choice board when this many minutes are left in class.
 var FINISH_MINUTES=10;
 
@@ -122,14 +129,13 @@ var MATERIAL_BANK=[
 
 // Class jobs. Edit, add, and shuffle them from the Seating Chart's Class Jobs tab (saved on the device).
 var JOBS_DEFAULT=[
+  {id:"pencil",icon:"✏️",name:"Pencil Picker Upper",nameEs:"Recogedor de lápices",desc:"Picks up pencils from the floor and puts them back in the bin.",descEs:"Recoge los lápices del piso y los regresa a su lugar.",slots:1},
+  {id:"trash",icon:"🗑️",name:"Trash Collector",nameEs:"Recolector de basura",desc:"Makes sure trash is picked up off the floor and desks.",descEs:"Se asegura de recoger la basura del piso y las mesas.",slots:2},
+  {id:"desk",icon:"🧽",name:"Desk Cleaner and Organizer",nameEs:"Limpia y organiza mesas",desc:"Wipes desks and straightens supplies before we leave.",descEs:"Limpia las mesas y ordena los materiales antes de salir.",slots:2},
+  {id:"ta",icon:"🍎",name:"Teacher Assistant",nameEs:"Asistente docente",desc:"Helps pass out and collect materials.",descEs:"Ayuda a repartir y recoger materiales.",slots:2},
   {id:"door",icon:"🚪",name:"Door Manager",nameEs:"Encargado de la puerta",desc:"Sits by the door and opens it when someone knocks.",descEs:"Se sienta junto a la puerta y la abre cuando alguien toca.",slots:1,door:true},
   {id:"lead",icon:"🚶",name:"Line Leader",nameEs:"Líder de la fila",desc:"Makes sure nobody crowds the door or goes into the hallway.",descEs:"Se asegura de que nadie se amontone en la puerta ni salga al pasillo.",slots:1},
-  {id:"leadast",icon:"👣",name:"Line Leader Assistant",nameEs:"Asistente del líder de la fila",desc:"Helps everyone form a single-file line.",descEs:"Ayuda a todos a formar una fila de uno en uno.",slots:1},
-  {id:"linestaff",icon:"🤫",name:"Line Staff",nameEs:"Equipo de la fila",desc:"Helps keep the line quiet so we can leave on time.",descEs:"Ayuda a mantener la fila en silencio para salir a tiempo.",slots:1},
-  {id:"ta",icon:"🍎",name:"Teacher Assistant",nameEs:"Asistente docente",desc:"Helps pass out and collect materials.",descEs:"Ayuda a repartir y recoger materiales.",slots:2},
-  {id:"lib",icon:"📚",name:"Librarian",nameEs:"Encargado de la biblioteca",desc:"Keeps the class library neat and books put away.",descEs:"Mantiene ordenada la biblioteca del salón y guarda los libros.",slots:1},
-  {id:"cust",icon:"🧹",name:"Custodians",nameEs:"Conserjes",desc:"Make sure trash is picked up off the floor.",descEs:"Se aseguran de recoger la basura del piso.",slots:2},
-  {id:"design",icon:"🎨",name:"Interior Design Team",nameEs:"Equipo de diseño",desc:"Make sure the room looks nice.",descEs:"Se aseguran de que el salón se vea bonito.",slots:2}
+  {id:"own",icon:"💡",name:"Create Your Own Job",nameEs:"Crea tu propio trabajo",desc:"Volunteer to help and pitch a new job to your teacher.",descEs:"Ofrécete a ayudar y propón un trabajo nuevo.",slots:2}
 ];
 
 // Picture for each material, matched by keyword (first match wins).

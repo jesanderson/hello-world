@@ -491,14 +491,21 @@ function finMini(id){
 }
 function finishBody(now){
   var r=upcoming(now,21);
-  return '<div class="fn">'+FINISHERS.map(function(f,i){
+  var sec=finSec||seatSection(),secObj=SECTIONS.filter(function(x){return x.id===sec;})[0]||SECTIONS[0],ja=jobAssign(sec);
+  var jobsCard='<section class="fn-c fn-jobs"><div class="fn-h"><span class="fn-ic">🏅</span><div><div class="fn-t">Class Jobs</div><div class="fn-te">Trabajos de clase</div></div></div>'+
+    '<div class="fn-secs">'+SECTIONS.map(function(x){return '<button class="'+(x.id===sec?"on":"")+'" data-act="finsec:'+x.id+'">'+esc(x.period.replace(/Period\s*/i,"P"))+'</button>';}).join("")+'</div>'+
+    '<div class="fn-jl">'+jobList().map(function(jb){var who=(ja[jb.id]||[]).filter(Boolean);return '<div class="fn-j"><span>'+esc(jb.icon||"⭐")+'</span><b>'+esc(jb.name)+'</b><em>'+(who.length?esc(who.map(function(n){return n.split(" ")[0];}).join(", ")):'<i>open</i>')+'</em></div>';}).join("")+'</div>'+
+    '<ul class="fn-rules">'+PBIS_INFO.rules.map(function(x,j){return '<li>'+esc(x)+(PBIS_INFO.rulesEs[j]?'<i>'+esc(PBIS_INFO.rulesEs[j])+'</i>':"")+'</li>';}).join("")+'</ul>'+
+    '<button class="fn-edit" data-act="finjobs:'+esc(sec)+'">✎ Assign jobs for '+esc(secObj.period)+'</button></section>';
+  return (PBIS_INFO.banner?'<div class="fn-ban"><span>🍬</span><div><b>'+esc(PBIS_INFO.banner)+'</b><i>'+esc(PBIS_INFO.bannerEs||"")+'</i></div><span>🎟️</span></div>':"")+
+  '<div class="fn">'+FINISHERS.map(function(f,i){
     return '<section class="fn-c"><div class="fn-h"><span class="fn-n">'+(i+1)+'</span><span class="fn-ic">'+f.icon+'</span><div><div class="fn-t">'+esc(f.title)+'</div><div class="fn-te">'+esc(f.titleEs)+'</div></div></div>'+
       '<ol class="fn-s">'+f.steps.map(function(x,j){return '<li>'+esc(x)+(f.stepsEs&&f.stepsEs[j]?'<i>'+esc(f.stepsEs[j])+'</i>':"")+'</li>';}).join("")+'</ol>'+
       '<div class="fn-lbw" data-act="lbopen:'+f.id+'">'+finMini(f.id)+'</div></section>';
-  }).join("")+'</div>'+
+  }).join("")+jobsCard+'</div>'+
   '<section class="fn-r"><div class="fn-rh">Reminders <i>/ Recordatorios</i></div><div class="fn-rl">'+(r.length?r.map(function(x){return '<div class="fn-ri"><span>'+esc(x.when)+'</span><b>'+esc(x.text)+'</b></div>';}).join(""):'<div class="fn-empty">No reminders this week.</div>')+'</div></section>';
 }
-var finShown="";
+var finShown="",finSec="";
 function finishTick(now){
   var s=sectionInfo(now);if(!s.sec||s.left==null||st.section!=="auto")return;
   var k=s.sec.id+ymd(now),w=now.getDay();if(w<1||w>5)return;
@@ -963,6 +970,8 @@ function act(a,el,e){
     case "qedit":quillEdit=!quillEdit;renderOv();return;
     case "qsave":quillSave();return;
     case "qreload":loadQuill();return;
+    case "finsec":finSec=p[1];renderOv();return;
+    case "finjobs":seatSecSel=p[1];seatTab="jobs";openOv("seating");return;
     case "lbopen":lbTab=p[1];openOv("quill");return;
     case "lbtab":lbTab=p[1];quillEdit=false;renderOv();return;
     case "slides":slMode=p[1];openOv("slides");return;

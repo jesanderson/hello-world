@@ -520,33 +520,44 @@ html,body{background:var(--board-d);font-family:Georgia,"Times New Roman",serif}
 .cl-s.on{background:var(--day)}
 .dr-b{border-radius:0 0 6px 6px;overflow:hidden}
 /* early finishers board */
+.ov-finish .ov-b{gap:16px}
+.fn-ban{flex-shrink:0;display:flex;align-items:center;gap:18px;background:repeating-linear-gradient(-45deg,#fff 0 18px,#FFE3F1 18px 36px);border:4px solid #E8344E;border-radius:10px;padding:8px 20px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.fn-ban span{font-size:44px}.fn-ban div{flex:1}.fn-ban b{display:block;font-family:"Londrina Solid",sans-serif;font-weight:400;font-size:32px;color:#B3122E;line-height:1.1}.fn-ban i{display:block;font-size:18px;color:var(--slate)}
+.fn-secs{display:flex;gap:6px}.fn-secs button{flex:1;background:var(--cream);border:3px solid var(--stone);border-radius:8px;padding:2px 0;font-family:"Londrina Solid",sans-serif;font-size:24px;text-align:center}
+.fn-secs button.on{background:var(--day);border-color:var(--ink)}
+.fn-jl{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.fn-j{display:grid;grid-template-columns:30px auto 1fr;gap:8px;align-items:center;font-size:18px;padding:1px 0;border-bottom:2px solid var(--stone)}
+.fn-j span{font-size:22px;text-align:center}.fn-j b{white-space:nowrap}.fn-j em{font-style:normal;text-align:right;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fn-j em i{color:var(--slate);font-weight:400;font-style:italic}
+.fn-rules{margin:2px 0 0;padding-left:1.1em;font-size:19px;line-height:1.2;font-weight:700}.fn-rules li{margin-bottom:4px}.fn-rules i{display:block;font-weight:400;color:var(--slate);font-size:16px}
+.fn-edit{margin-top:auto;background:var(--ink);color:#fff;border-radius:8px;padding:8px;font-family:"Londrina Solid",sans-serif;font-size:22px;text-align:center}
+.fn-r{padding:8px 18px}.fn-rh{font-size:32px}.fn-rl{flex-wrap:nowrap;overflow:hidden}.fn-ri{flex-shrink:0;padding:4px 12px}.fn-ri span{font-size:15px}.fn-ri b{font-size:21px;white-space:nowrap}
 .ql.ql-2{grid-template-columns:1.25fr 1fr}
 .s-row{gap:6px}.s-row .s-gear{white-space:nowrap;font-size:20px;padding:8px 4px}.s-row .s-gear:last-child{flex:0 0 50px}
 .s-fin{background:var(--chalk);color:var(--ink);border-color:var(--chalk)}
 .ov-finish .ov-b{background:radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.07),transparent 45%),var(--board);padding:30px 36px 22px;gap:22px}
-.fn{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;flex:1;min-height:0}
-.fn-c{position:relative;background:var(--paper);border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.4);padding:26px 26px 18px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.fn{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:22px;flex:1;min-height:0}
+.fn-c{position:relative;background:var(--paper);border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.4);padding:22px 20px 14px;display:flex;flex-direction:column;gap:10px;min-height:0}
 .fn-c::before{content:"";position:absolute;top:-12px;left:50%;width:150px;height:28px;margin-left:-75px;transform:rotate(-3deg);background:repeating-linear-gradient(45deg,var(--day) 0 10px,rgba(255,255,255,.55) 10px 14px);box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .fn-c:nth-child(2)::before{transform:rotate(3deg)}
 .fn-h{display:flex;align-items:center;gap:16px}
-.fn-n{flex:0 0 64px;height:64px;border-radius:50%;background:var(--ink);color:var(--day);font-family:"Londrina Solid",sans-serif;font-size:44px;display:flex;align-items:center;justify-content:center}
-.fn-ic{font-size:58px;line-height:1}
-.fn-t{font-family:"Londrina Solid",sans-serif;font-size:56px;line-height:1;background:linear-gradient(transparent 58%,var(--day) 58%,var(--day) 92%,transparent 92%);display:inline;padding:0 4px}
+.fn-n{flex:0 0 52px;height:52px;border-radius:50%;background:var(--ink);color:var(--day);font-family:"Londrina Solid",sans-serif;font-size:36px;display:flex;align-items:center;justify-content:center}
+.fn-ic{font-size:46px;line-height:1}
+.fn-t{font-family:"Londrina Solid",sans-serif;font-size:40px;white-space:nowrap;line-height:1;background:linear-gradient(transparent 58%,var(--day) 58%,var(--day) 92%,transparent 92%);display:inline;padding:0 4px}
 .fn-te{font-style:italic;color:var(--slate);font-size:24px;margin-top:4px}
-.fn-s{margin:0;padding-left:1.2em;font-size:27px;line-height:1.25;font-weight:700}
-.fn-s li{margin-bottom:8px}.fn-s i{display:block;font-weight:400;color:var(--slate);font-size:21px}
+.fn-s{margin:0;padding-left:1.2em;font-size:22px;line-height:1.22;font-weight:700}
+.fn-s li{margin-bottom:8px}.fn-s i{display:block;font-weight:400;color:var(--slate);font-size:18px}
 .fn-lbw{margin-top:auto;background:var(--cream);border:3px dashed var(--stone);border-radius:10px;padding:12px 16px;cursor:pointer;min-height:0;overflow:hidden}
-.fn-cls{font-size:22px;color:var(--slate);margin-bottom:6px}.fn-cls b{color:var(--ink)}
+.fn-cls{font-size:19px;color:var(--slate);margin-bottom:6px}.fn-cls b{color:var(--ink)}
 .fn-lb{list-style:none;margin:0;padding:0}
-.fn-lb li{display:flex;align-items:center;gap:12px;font-size:28px;padding:3px 0;border-bottom:2px solid var(--stone)}
+.fn-lb li{display:flex;align-items:center;gap:10px;font-size:24px;padding:3px 0;border-bottom:2px solid var(--stone)}
 .fn-lb li span{width:40px;text-align:center}.fn-lb li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fn-lb li em{font-style:normal;font-weight:700}
-.fn-empty{font-size:22px;color:var(--slate);font-style:italic}
+.fn-empty{font-size:19px;color:var(--slate);font-style:italic}
 .fn-r{flex-shrink:0;background:#000;border-radius:6px;padding:14px 22px;display:flex;align-items:center;gap:24px;border-left:14px solid var(--day)}
 .fn-rh{font-family:"Londrina Solid",sans-serif;font-size:38px;color:var(--day);white-space:nowrap}.fn-rh i{display:block;font-family:Georgia,serif;font-size:20px;color:var(--tan)}
-.fn-rl{display:flex;gap:14px;flex-wrap:wrap;min-width:0}
-.fn-ri{background:rgba(255,255,255,.1);border-radius:8px;padding:6px 14px;display:flex;flex-direction:column}
+.fn-rl{display:flex;gap:12px;flex-wrap:nowrap;overflow:hidden;min-width:0}
+.fn-ri{flex-shrink:0;background:rgba(255,255,255,.1);border-radius:8px;padding:4px 12px;display:flex;flex-direction:column}
 .fn-ri span{font-size:17px;text-transform:uppercase;letter-spacing:.05em;color:var(--day);font-weight:700}
-.fn-ri b{font-size:25px;color:var(--chalk)}
+.fn-ri b{font-size:21px;color:var(--chalk);white-space:nowrap}
 </style>
 </head>
 <body>
