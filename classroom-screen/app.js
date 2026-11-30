@@ -484,7 +484,7 @@ function upcoming(now,days){
   return out.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:0;});
 }
 function finMini(id){
-  var c=lbCfg(id),per=lbPeriods(id)[0],list=c.score?lbTop(id):lbVol(id);list=list.slice(0,5);
+  var c=lbCfg(id),per=lbPeriods(id)[0],list=c.score?lbTop(id):lbVol(id);list=list.slice(0,ES?5:6);
   var cls=per&&per.n?'<div class="fn-cls">🏆 Top class <b>'+esc(per.s.period)+'</b> · '+per.n+' '+esc(c.perClass)+'</div>':"";
   if(!list.length)return cls+'<div class="fn-empty">Leaderboard starts when scores are added.</div>';
   return cls+'<ol class="fn-lb">'+list.map(function(k,i){return '<li><span>'+(["🥇","🥈","🥉"][i]||(i+1))+'</span><b>'+esc(k.name.split(" ")[0])+'</b><em>'+(c.score?k.acc+c.unit:k.n)+'</em></li>';}).join("")+'</ol>';
