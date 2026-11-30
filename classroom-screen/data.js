@@ -9,16 +9,29 @@ var CLASS_INFO={
   planFolder:"https://drive.google.com/drive/folders/1riXzHCIt2zE8kgaTR1Neo77O0kEJO3p1",
   videoUrl:"https://www.youtube.com/watch?v=oOTlHbxVAAM",
   sheetCsvUrl:"https://docs.google.com/spreadsheets/d/1l6UHAtO9B4MJKXH2S3NCJmM6BIMF1BrUJl0vAkjvaMc/edit",
-  slidesFolder:"https://drive.google.com/drive/folders/1o_1uph1EBHNbCR6Eo67LeUh5OaIJGRkh"
+  slidesFolder:"https://drive.google.com/drive/folders/1vIc0N1jGkaNy8NOTikiXQks9JX0m8u7n"
 };
 
 // Lesson slide decks shown in the Slides panel. Newest deck on or before today opens first.
 // To add a deck, copy a line and paste the two Google Slides links (or add a row to the Sheet's "Slides" tab:
 // date | label | teacher | student).
 var SLIDE_DECKS=[
+  // Week 1
   {date:"2026-11-30",label:"Big Idea and Background Knowledge",
-   teacher:"https://docs.google.com/presentation/d/1O546HbamYSNLDWIvtbQUsjtGc4jxlNLg4bJ9Fwo9exo/edit",
-   student:"https://docs.google.com/presentation/d/1ibUrKSrwab-URqKTn_DviN9is-BcxTdCwqg8iJFvDXU/edit"}
+   teacher:"https://docs.google.com/presentation/d/1HjExBmMBkI0J4lDMewsns6Y4tQCVpr81aCn6nSCIGh4/edit",
+   student:"https://docs.google.com/presentation/d/1I3MdtnT5tu_RULkedjdKjqxnB4e0IuHPpKSnF3OPX-A/edit"},
+  {date:"2026-12-01",label:"Vocabulary and Informational Text",
+   teacher:"https://docs.google.com/presentation/d/1HCrplHRU3Farg_BNLVDdCMeWUWf-olJ90ATwYUyOdx8/edit",
+   student:"https://docs.google.com/presentation/d/110F9wOmAns91WJ4WNLhyk0EekdGXlbx9MpQn0nHwK08/edit"},
+  {date:"2026-12-02",label:"Perseus First Read",
+   teacher:"https://docs.google.com/presentation/d/1-I8ZlZrEfbaqLz6Le3hXDF_8-5WhdadTEkpeByQEyr8/edit",
+   student:"https://docs.google.com/presentation/d/1iy7DBicafuFpoxt_UputdkX6ZiaINExlFOcNBCXTvVc/edit"},
+  {date:"2026-12-03",label:"Perseus Character",
+   teacher:"https://docs.google.com/presentation/d/1fAo8T1gkQ8hTAgrbZ5GowEqX60yWeCOdPIsLNj3idEc/edit",
+   student:"https://docs.google.com/presentation/d/1w-mE17zHZ_KICbSX2R8-x0ODRMJMjtXIKy0mzBHRYVA/edit"},
+  {date:"2026-12-04",label:"Winter STAR Reading",
+   teacher:"https://docs.google.com/presentation/d/1P6DR_wqBOsUaZG3KnvKXmrb249GqCYxV9uITR7eNPxk/edit",
+   student:"https://docs.google.com/presentation/d/1n6-g_7bAZeHtnHLZJkVc6X0KYZPAal6OuHHt7tRkeOE/edit"}
 ];
 
 // Leaderboards. Each one reads a tab of the same name in the Sheet, or can be typed in on the board.
