@@ -3,13 +3,64 @@
 
 var CLASS_INFO={
   teacher:"Anderson",room:"Room C131",subject:"6th Grade Literacy",
-  unit:"Unit 2: You and Me",unitEs:"Unidad 2: Tú y yo",
-  essentialQuestion:"How do relationships shape us?",essentialQuestionEs:"¿Cómo nos forman las relaciones?",
+  unit:"Unit 3: In the Dark",unitEs:"Unidad 3: En la oscuridad",
+  essentialQuestion:"How do you know what to do when there are no instructions?",essentialQuestionEs:"¿Cómo sabes qué hacer cuando no hay instrucciones?",
   seatingUrl:"https://docs.google.com/presentation/d/1VTIc-eAUqAbYAiEfaCqyJqNntfAWIvr_7w_qtuvAV8Q/edit?usp=sharing",
   planFolder:"https://drive.google.com/drive/folders/1riXzHCIt2zE8kgaTR1Neo77O0kEJO3p1",
   videoUrl:"https://www.youtube.com/watch?v=oOTlHbxVAAM",
-  sheetCsvUrl:"https://docs.google.com/spreadsheets/d/1l6UHAtO9B4MJKXH2S3NCJmM6BIMF1BrUJl0vAkjvaMc/edit"
+  sheetCsvUrl:"https://docs.google.com/spreadsheets/d/1l6UHAtO9B4MJKXH2S3NCJmM6BIMF1BrUJl0vAkjvaMc/edit",
+  spanish:false, // true shows the Spanish lines again
+  accent:"#FF66C4", // pink and black every day. Delete this line to use the day-of-week colors.
+  slidesFolder:"https://drive.google.com/drive/folders/1vIc0N1jGkaNy8NOTikiXQks9JX0m8u7n"
 };
+
+// Lesson slide decks shown in the Slides panel. Newest deck on or before today opens first.
+// To add a deck, copy a line and paste the two Google Slides links (or add a row to the Sheet's "Slides" tab:
+// date | label | teacher | student).
+var SLIDE_DECKS=[
+  // Week 1
+  {date:"2026-11-30",label:"Big Idea and Background Knowledge",
+   teacher:"https://docs.google.com/presentation/d/1HjExBmMBkI0J4lDMewsns6Y4tQCVpr81aCn6nSCIGh4/edit",
+   student:"https://docs.google.com/presentation/d/1I3MdtnT5tu_RULkedjdKjqxnB4e0IuHPpKSnF3OPX-A/edit"},
+  {date:"2026-12-01",label:"Vocabulary and Informational Text",
+   teacher:"https://docs.google.com/presentation/d/1HCrplHRU3Farg_BNLVDdCMeWUWf-olJ90ATwYUyOdx8/edit",
+   student:"https://docs.google.com/presentation/d/110F9wOmAns91WJ4WNLhyk0EekdGXlbx9MpQn0nHwK08/edit"},
+  {date:"2026-12-02",label:"Perseus First Read",
+   teacher:"https://docs.google.com/presentation/d/1-I8ZlZrEfbaqLz6Le3hXDF_8-5WhdadTEkpeByQEyr8/edit",
+   student:"https://docs.google.com/presentation/d/1iy7DBicafuFpoxt_UputdkX6ZiaINExlFOcNBCXTvVc/edit"},
+  {date:"2026-12-03",label:"Perseus Character",
+   teacher:"https://docs.google.com/presentation/d/1fAo8T1gkQ8hTAgrbZ5GowEqX60yWeCOdPIsLNj3idEc/edit",
+   student:"https://docs.google.com/presentation/d/1w-mE17zHZ_KICbSX2R8-x0ODRMJMjtXIKy0mzBHRYVA/edit"},
+  {date:"2026-12-04",label:"Winter STAR Reading",
+   teacher:"https://docs.google.com/presentation/d/1P6DR_wqBOsUaZG3KnvKXmrb249GqCYxV9uITR7eNPxk/edit",
+   student:"https://docs.google.com/presentation/d/1n6-g_7bAZeHtnHLZJkVc6X0KYZPAal6OuHHt7tRkeOE/edit"}
+];
+
+// Leaderboards. Each one reads a tab of the same name in the Sheet, or can be typed in on the board.
+var LEADERBOARDS=[
+  {id:"quill",name:"Quill",logo:"img/quill-logo.svg",sheet:"Quill",perClass:"Activities completed",perClassEs:"Actividades completadas",
+   score:"Accuracy",scoreEs:"Precisión",unit:"%",count:"Completed",countEs:"Más actividades",bySubject:"By Subject",bySubjectEs:"Por tema"},
+  {id:"ixl",name:"IXL",logo:"img/ixl-logo.svg",sheet:"IXL",perClass:"Questions answered",perClassEs:"Preguntas contestadas",
+   score:"SmartScore",scoreEs:"SmartScore",unit:"",count:"Skills Mastered",countEs:"Destrezas dominadas",bySubject:"By Skill",bySubjectEs:"Por destreza"},
+  {id:"pbis",name:"PBIS",sheet:"PBIS",perClass:"PBIS points",perClassEs:"Puntos PBIS",
+   score:null,scoreEs:"",unit:"",count:"PBIS Points",countEs:"Puntos PBIS",bySubject:"By Job",bySubjectEs:"Por trabajo"}
+];
+
+// Early finishers choice board (last 10 minutes of class). Edit the steps here.
+var FINISHERS=[
+  {id:"ixl",icon:"💻",logo:"img/ixl-logo.svg",title:"IXL",titleEs:"IXL",steps:["Open IXL from Clever.","Do the skill your teacher assigned.","Keep going until your SmartScore hits 80."],stepsEs:["Abre IXL desde Clever.","Haz la destreza asignada.","Sigue hasta llegar a 80 de SmartScore."]},
+  {id:"quill",icon:"✍️",logo:"img/quill-logo.svg",title:"Quill",titleEs:"Quill",steps:["Open Quill from Clever.","Finish your next assigned activity.","Read each sentence out loud in your head before you submit."],stepsEs:["Abre Quill desde Clever.","Termina tu próxima actividad.","Lee cada oración en tu mente antes de entregar."]},
+  {id:"pbis",icon:"🤝",title:"Help the Room",titleEs:"Ayuda en el salón",steps:["Raise your hand and ask for a job.","Pass out or collect materials, tidy the library, or wipe desks.","Earn PBIS points for helping."],stepsEs:["Levanta la mano y pide un trabajo.","Reparte o recoge materiales, ordena la biblioteca o limpia mesas.","Gana puntos PBIS por ayudar."]}
+];
+// PBIS notes on the early finishers board. Edit the text here.
+var PBIS_INFO={
+  banner:"December PBIS Raffle! Every week your PBIS points enter you to win a crazy candy cane flavor.",
+  bannerEs:"¡Rifa PBIS de diciembre! Cada semana tus puntos PBIS te dan una oportunidad de ganar un bastón de caramelo de sabor loco.",
+  rules:["Do your class job to earn your weekly PBIS allowance.","Volunteer to help or create your own job.","Good behavior and grades earn promotions."],
+  rulesEs:["Haz tu trabajo de clase para ganar tus puntos PBIS de la semana.","Ofrécete a ayudar o crea tu propio trabajo.","Buen comportamiento y buenas notas te dan ascensos."]
+};
+// Show the choice board when this many minutes are left in class.
+var FINISH_MINUTES=10;
 
 // Recorded sounds that replace the built-in ones, by soundboard id.
 // Files go in classroom-screen/sounds/ (public domain or free-license only).
@@ -80,14 +131,13 @@ var MATERIAL_BANK=[
 
 // Class jobs. Edit, add, and shuffle them from the Seating Chart's Class Jobs tab (saved on the device).
 var JOBS_DEFAULT=[
+  {id:"pencil",icon:"✏️",name:"Pencil Picker Upper",nameEs:"Recogedor de lápices",desc:"Picks up pencils from the floor and puts them back in the bin.",descEs:"Recoge los lápices del piso y los regresa a su lugar.",slots:1},
+  {id:"trash",icon:"🗑️",name:"Trash Collector",nameEs:"Recolector de basura",desc:"Makes sure trash is picked up off the floor and desks.",descEs:"Se asegura de recoger la basura del piso y las mesas.",slots:2},
+  {id:"desk",icon:"🧽",name:"Desk Cleaner and Organizer",nameEs:"Limpia y organiza mesas",desc:"Wipes desks and straightens supplies before we leave.",descEs:"Limpia las mesas y ordena los materiales antes de salir.",slots:2},
+  {id:"ta",icon:"🍎",name:"Teacher Assistant",nameEs:"Asistente docente",desc:"Helps pass out and collect materials.",descEs:"Ayuda a repartir y recoger materiales.",slots:2},
   {id:"door",icon:"🚪",name:"Door Manager",nameEs:"Encargado de la puerta",desc:"Sits by the door and opens it when someone knocks.",descEs:"Se sienta junto a la puerta y la abre cuando alguien toca.",slots:1,door:true},
   {id:"lead",icon:"🚶",name:"Line Leader",nameEs:"Líder de la fila",desc:"Makes sure nobody crowds the door or goes into the hallway.",descEs:"Se asegura de que nadie se amontone en la puerta ni salga al pasillo.",slots:1},
-  {id:"leadast",icon:"👣",name:"Line Leader Assistant",nameEs:"Asistente del líder de la fila",desc:"Helps everyone form a single-file line.",descEs:"Ayuda a todos a formar una fila de uno en uno.",slots:1},
-  {id:"linestaff",icon:"🤫",name:"Line Staff",nameEs:"Equipo de la fila",desc:"Helps keep the line quiet so we can leave on time.",descEs:"Ayuda a mantener la fila en silencio para salir a tiempo.",slots:1},
-  {id:"ta",icon:"🍎",name:"Teacher Assistant",nameEs:"Asistente docente",desc:"Helps pass out and collect materials.",descEs:"Ayuda a repartir y recoger materiales.",slots:2},
-  {id:"lib",icon:"📚",name:"Librarian",nameEs:"Encargado de la biblioteca",desc:"Keeps the class library neat and books put away.",descEs:"Mantiene ordenada la biblioteca del salón y guarda los libros.",slots:1},
-  {id:"cust",icon:"🧹",name:"Custodians",nameEs:"Conserjes",desc:"Make sure trash is picked up off the floor.",descEs:"Se aseguran de recoger la basura del piso.",slots:2},
-  {id:"design",icon:"🎨",name:"Interior Design Team",nameEs:"Equipo de diseño",desc:"Make sure the room looks nice.",descEs:"Se aseguran de que el salón se vea bonito.",slots:2}
+  {id:"own",icon:"💡",name:"Create Your Own Job",nameEs:"Crea tu propio trabajo",desc:"Volunteer to help and pitch a new job to your teacher.",descEs:"Ofrécete a ayudar y propón un trabajo nuevo.",slots:2}
 ];
 
 // Picture for each material, matched by keyword (first match wins).
@@ -414,12 +464,15 @@ var DR_WEEKS={
 // Days with no classes, from the East MS Important Dates Calendar 2026-27.
 var NO_CLASS=["2026-12-18","2027-01-01","2027-01-04","2027-01-18","2027-02-15","2027-03-12","2027-04-23","2027-05-03","2027-05-28"];
 // East MS Important Dates Calendar 2026-27. Shown in Announcements from two weeks ahead until they pass.
+// Reminders and announcements. Shown on the agenda view and the early finishers board.
+// Add a line here, or add a row to the Sheet's "Announcements" tab (text | start | end).
 var SCHOOL_EVENTS=[
   {start:"2026-11-30",end:"2026-11-30",text:"Unit 3 launch"},
   {start:"2026-12-01",end:"2026-12-01",text:"Picture Day"},
+  {start:"2026-11-30",end:"2026-12-04",text:"CDA makeup testing all week"},
   {start:"2026-12-04",end:"2026-12-04",text:"STAR Testing"},
   {start:"2026-12-17",end:"2026-12-17",text:"Grades due"},
-  {start:"2026-12-18",end:"2026-12-18",text:"Educator Workday, no classes"},
+  {start:"2026-12-18",end:"2026-12-18",text:"No school. Happy break!"},
   {start:"2026-12-21",end:"2027-01-01",text:"Winter vacation"},
   {start:"2027-01-04",end:"2027-01-04",text:"Professional Release Day, no classes"},
   {start:"2027-01-11",end:"2027-02-12",text:"ACCESS testing window"},
