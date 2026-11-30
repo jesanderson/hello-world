@@ -3,13 +3,31 @@
 
 var CLASS_INFO={
   teacher:"Anderson",room:"Room C131",subject:"6th Grade Literacy",
-  unit:"Unit 2: You and Me",unitEs:"Unidad 2: Tú y yo",
-  essentialQuestion:"How do relationships shape us?",essentialQuestionEs:"¿Cómo nos forman las relaciones?",
+  unit:"Unit 3: In the Dark",unitEs:"Unidad 3: En la oscuridad",
+  essentialQuestion:"How do you know what to do when there are no instructions?",essentialQuestionEs:"¿Cómo sabes qué hacer cuando no hay instrucciones?",
   seatingUrl:"https://docs.google.com/presentation/d/1VTIc-eAUqAbYAiEfaCqyJqNntfAWIvr_7w_qtuvAV8Q/edit?usp=sharing",
   planFolder:"https://drive.google.com/drive/folders/1riXzHCIt2zE8kgaTR1Neo77O0kEJO3p1",
   videoUrl:"https://www.youtube.com/watch?v=oOTlHbxVAAM",
-  sheetCsvUrl:"https://docs.google.com/spreadsheets/d/1l6UHAtO9B4MJKXH2S3NCJmM6BIMF1BrUJl0vAkjvaMc/edit"
+  sheetCsvUrl:"https://docs.google.com/spreadsheets/d/1l6UHAtO9B4MJKXH2S3NCJmM6BIMF1BrUJl0vAkjvaMc/edit",
+  slidesFolder:"https://drive.google.com/drive/folders/1o_1uph1EBHNbCR6Eo67LeUh5OaIJGRkh"
 };
+
+// Lesson slide decks shown in the Slides panel. Newest deck on or before today opens first.
+// To add a deck, copy a line and paste the two Google Slides links (or add a row to the Sheet's "Slides" tab:
+// date | label | teacher | student).
+var SLIDE_DECKS=[
+  {date:"2026-11-30",label:"Big Idea and Background Knowledge",
+   teacher:"https://docs.google.com/presentation/d/1O546HbamYSNLDWIvtbQUsjtGc4jxlNLg4bJ9Fwo9exo/edit",
+   student:"https://docs.google.com/presentation/d/1ibUrKSrwab-URqKTn_DviN9is-BcxTdCwqg8iJFvDXU/edit"}
+];
+
+// Leaderboards. Each one reads a tab of the same name in the Sheet, or can be typed in on the board.
+var LEADERBOARDS=[
+  {id:"quill",name:"Quill",sheet:"Quill",perClass:"Activities completed",perClassEs:"Actividades completadas",
+   score:"Accuracy",scoreEs:"Precisión",unit:"%",count:"Completed",countEs:"Más actividades",bySubject:"By Subject",bySubjectEs:"Por tema"},
+  {id:"ixl",name:"IXL",sheet:"IXL",perClass:"Questions answered",perClassEs:"Preguntas contestadas",
+   score:"SmartScore",scoreEs:"SmartScore",unit:"",count:"Skills Mastered",countEs:"Destrezas dominadas",bySubject:"By Skill",bySubjectEs:"Por destreza"}
+];
 
 // Recorded sounds that replace the built-in ones, by soundboard id.
 // Files go in classroom-screen/sounds/ (public domain or free-license only).

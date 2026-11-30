@@ -415,7 +415,7 @@ function critBody(d){
 }
 
 // ---------- layout ----------
-var MAX={donow:42,agenda:34,target:36,clo:32,quill:30};
+var MAX={donow:42,agenda:34,target:36,clo:32,slides:30};
 function card(id,t,te,body,cls,right){
   return '<section class="card '+cls+'" data-act="open:'+id+'"><header class="card-h"><span class="h-t">'+t+'</span><span class="h-es">'+te+'</span><span class="h-sp"></span>'+(right||"")+'<span class="h-x" aria-hidden="true">⤢</span></header><div class="card-b fit" data-max="'+MAX[id]+'">'+body+'</div></section>';
 }
@@ -434,40 +434,35 @@ function tilePreview(id,d){
   else if(id==="seating")return 'Desks & class jobs · '+esc(seatSection())+' <i>/ Asientos y trabajos</i>';
   return p?esc(p):soon();
 }
-// ----- Quill leaderboard (names stay on this device only) -----
-var quillEdit=false;
-function quillFromSheet(){var q=st.quillSheet;return !!(q&&(q.kids.length||Object.keys(q.done).length||(q.subj||[]).length));}
-function quillData(){var q=quillFromSheet()?st.quillSheet:(st.quill||{});return {done:q.done||{},kids:q.kids||[],subj:q.subj||[],date:q.date||""};}
-function quillPeriods(){var q=quillData();return SECTIONS.map(function(s){return {s:s,n:+q.done[s.id]||0};}).sort(function(a,b){return b.n-a.n;});}
-function quillTop(){return quillData().kids.filter(function(k){return k.acc!=null;}).sort(function(a,b){return b.acc-a.acc;}).slice(0,10);}
-function quillVol(){return quillData().kids.filter(function(k){return k.n!=null;}).sort(function(a,b){return b.n-a.n;}).slice(0,10);}
-function quillSubj(){return quillData().subj.slice().sort(function(a,b){return b.n-a.n;});}
+// ----- Leaderboards: Quill, IXL (names stay on this device only) -----
+var quillEdit=false,lbTab="quill";
+function lbCfg(id){for(var i=0;i<LEADERBOARDS.length;i++)if(LEADERBOARDS[i].id===id)return LEADERBOARDS[i];return LEADERBOARDS[0];}
+function lbFromSheet(id){var q=st[id+"Sheet"];return !!(q&&(q.kids.length||Object.keys(q.done).length||(q.subj||[]).length));}
+function lbData(id){var q=lbFromSheet(id)?st[id+"Sheet"]:(st[id]||{});return {done:q.done||{},kids:q.kids||[],subj:q.subj||[],date:q.date||""};}
+function lbPeriods(id){var q=lbData(id);return SECTIONS.map(function(s){return {s:s,n:+q.done[s.id]||0};}).sort(function(a,b){return b.n-a.n;});}
+function lbTop(id){return lbData(id).kids.filter(function(k){return k.acc!=null;}).sort(function(a,b){return b.acc-a.acc;}).slice(0,10);}
+function lbVol(id){return lbData(id).kids.filter(function(k){return k.n!=null;}).sort(function(a,b){return b.n-a.n;}).slice(0,10);}
+function lbSubj(id){return lbData(id).subj.slice().sort(function(a,b){return b.n-a.n;});}
+function quillFromSheet(){return lbFromSheet(lbTab);}
 function qlList(list,val){return '<ol class="ql-k">'+list.map(function(k,i){return '<li'+(i<3?' class="ql-m"':"")+'><span class="ql-r">'+(["🥇","🥈","🥉"][i]||(i+1))+'</span><span class="ql-kn">'+esc(k.name)+'</span><span class="ql-n">'+val(k)+'</span></li>';}).join("")+'</ol>';}
-function quillPreview(){
-  var p=quillPeriods()[0],k=quillTop()[0];
-  if(!p.n&&!k)return 'Tap to add Quill scores <i>/ Toca para agregar</i>';
-  return (p.n?'🏆 '+esc(p.s.period.replace(/Period\s*/i,"P"))+' · '+p.n:"")+(k?'<br>⭐ '+esc(k.name.split(" ")[0])+' '+k.acc+'%':"");
-}
-function quillCardBody(){
-  var per=quillPeriods().filter(function(x){return x.n;}).slice(0,3),top=quillTop().slice(0,3);
-  if(!per.length&&!top.length)return '<div class="ph">Tap to add Quill scores / Toca para agregar puntajes de Quill</div>';
-  return '<div class="qc"><div><div class="qc-h">Most completed <i>/ Más completadas</i></div>'+per.map(function(x,i){return '<div class="qc-r'+(i?"":" qc-1")+'"><span>'+(i+1)+'. '+esc(x.s.period)+'</span><b>'+x.n+'</b></div>';}).join("")+'</div>'+
-    '<div><div class="qc-h">Top accuracy <i>/ Mejor precisión</i></div>'+top.map(function(k,i){return '<div class="qc-r'+(i?"":" qc-1")+'"><span>'+["🥇","🥈","🥉"][i]+' '+esc(k.name)+'</span><b>'+k.acc+'%</b></div>';}).join("")+'</div></div>';
+function lbTabsHTML(){
+  return '<div class="lb-tabs">'+LEADERBOARDS.map(function(c){var p=lbPeriods(c.id)[0];
+    return '<button class="'+(lbTab===c.id?"on":"")+'" data-act="lbtab:'+c.id+'"><b>'+esc(c.name)+'</b>'+(p&&p.n?'<span>🏆 '+esc(p.s.period.replace(/Period\s*/i,"P"))+'</span>':"")+'</button>';}).join("")+'</div>';
 }
 function quillBody(){
-  var q=quillData();
-  if(quillEdit)return '<div class="ql-ed"><div class="ql-col"><div class="ql-h">Activities completed per class <i>/ Actividades completadas</i></div>'+
+  var id=lbTab,c=lbCfg(id),q=lbData(id);
+  if(quillEdit)return lbTabsHTML()+'<div class="ql-ed"><div class="ql-col"><div class="ql-h">'+esc(c.perClass)+' per class <i>/ '+esc(c.perClassEs)+'</i></div>'+
     SECTIONS.map(function(s){return '<label class="ql-in"><span>'+esc(s.period)+' · '+esc(s.id)+'</span><input type="number" min="0" inputmode="numeric" id="qd_'+esc(s.id)+'" value="'+(q.done[s.id]||"")+'"></label>';}).join("")+'</div>'+
-    '<div class="ql-col"><div class="ql-h">Students and accuracy <i>/ Estudiantes y precisión</i></div><textarea id="qkIn" placeholder="One per line, like&#10;Maya, 96, 14&#10;Jordan, 92, 9">'+esc(q.kids.map(function(k){return k.name+", "+k.acc+(k.n!=null?", "+k.n:"");}).join("\n"))+'</textarea>'+
-    '<div class="set-help">Name, accuracy, then activities completed. You can paste columns copied from a Quill report or spreadsheet. Names stay on this screen only and never go to the Sheet.</div></div></div>';
-  var per=quillPeriods(),max=Math.max(1,per[0].n),top=quillTop(),vol=quillVol(),sub=quillSubj(),smax=Math.max.apply(null,[1].concat(sub.map(function(x){return x.n;})));
-  var empty='<div class="vd-empty">Add students in the Quill tab of your Sheet.</div>';
-  return '<div class="ql"><div class="ql-stack"><section class="ql-col"><div class="ql-h">Most Completed <i>/ Más completadas</i></div>'+
+    '<div class="ql-col"><div class="ql-h">Students <i>/ Estudiantes</i></div><textarea id="qkIn" placeholder="One per line, like&#10;Maya, 96, 14&#10;Jordan, 92, 9">'+esc(q.kids.map(function(k){return k.name+", "+k.acc+(k.n!=null?", "+k.n:"");}).join("\n"))+'</textarea>'+
+    '<div class="set-help">First name, '+esc(c.score.toLowerCase())+', then '+esc(c.count.toLowerCase())+'. You can paste columns copied from a '+esc(c.name)+' report or spreadsheet. Names stay on this screen only and never go to the Sheet.</div></div></div>';
+  var per=lbPeriods(id),max=Math.max(1,per[0].n),top=lbTop(id),vol=lbVol(id),sub=lbSubj(id),smax=Math.max.apply(null,[1].concat(sub.map(function(x){return x.n;})));
+  var empty='<div class="vd-empty">Add students in the '+esc(c.sheet)+' tab of your Sheet, or tap Update.</div>';
+  return lbTabsHTML()+'<div class="ql"><div class="ql-stack"><section class="ql-col"><div class="ql-h">'+esc(c.perClass)+' <i>/ '+esc(c.perClassEs)+'</i></div>'+
     per.map(function(x,i){return '<div class="ql-p'+(i===0&&x.n?" ql-1":"")+'"><span class="ql-r">'+(i+1)+'</span><span class="ql-pn">'+esc(x.s.period)+'</span><span class="ql-bar"><b style="width:'+Math.round(x.n/max*100)+'%"></b></span><span class="ql-n">'+x.n+'</span></div>';}).join("")+'</section>'+
-    '<section class="ql-col"><div class="ql-h">By Subject <i>/ Por tema</i></div>'+
-    (sub.length?'<div class="ql-sub">'+sub.map(function(x){return '<div class="ql-s"><span class="ql-sn" title="'+esc(x.name)+'">'+esc(x.name)+'</span><span class="ql-bar"><b style="width:'+Math.max(2,Math.round(x.n/smax*100))+'%"></b></span><span class="ql-n">'+x.n+(x.acc!=null?'<i> · '+x.acc+'%</i>':"")+'</span></div>';}).join("")+'</div>':'<div class="vd-empty">Add subjects in the Quill tab of your Sheet.</div>')+'</section></div>'+
-    '<section class="ql-col"><div class="ql-h">Top 10 Accuracy <i>/ Mejor precisión</i></div>'+(top.length?qlList(top,function(k){return k.acc+"%";}):empty)+'</section>'+
-    '<section class="ql-col"><div class="ql-h">Top 10 Completed <i>/ Más actividades</i></div>'+(vol.length?qlList(vol,function(k){return k.n;}):empty)+'</section></div>'+
+    '<section class="ql-col"><div class="ql-h">'+esc(c.bySubject)+' <i>/ '+esc(c.bySubjectEs)+'</i></div>'+
+    (sub.length?'<div class="ql-sub">'+sub.map(function(x){return '<div class="ql-s"><span class="ql-sn" title="'+esc(x.name)+'">'+esc(x.name)+'</span><span class="ql-bar"><b style="width:'+Math.max(2,Math.round(x.n/smax*100))+'%"></b></span><span class="ql-n">'+x.n+(x.acc!=null?'<i> · '+x.acc+c.unit+'</i>':"")+'</span></div>';}).join("")+'</div>':'<div class="vd-empty">Add these in the '+esc(c.sheet)+' tab of your Sheet.</div>')+'</section></div>'+
+    '<section class="ql-col"><div class="ql-h">Top 10 '+esc(c.score)+' <i>/ '+esc(c.scoreEs)+'</i></div>'+(top.length?qlList(top,function(k){return k.acc+c.unit;}):empty)+'</section>'+
+    '<section class="ql-col"><div class="ql-h">Top 10 '+esc(c.count)+' <i>/ '+esc(c.countEs)+'</i></div>'+(vol.length?qlList(vol,function(k){return k.n;}):empty)+'</section></div>'+
     (q.date?'<div class="ql-date">Updated '+esc(fmtDt(q.date))+'</div>':"");
 }
 function quillSave(){
@@ -476,7 +471,50 @@ function quillSave(){
     var m=line.match(/^\s*(.+?)[\s,\t]+(\d{1,3}(?:\.\d+)?)\s*%?(?:[\s,\t]+(\d+))?\s*$/);
     if(m){var a=Math.min(100,Math.round(parseFloat(m[2])));kids.push({name:m[1].replace(/[,\t]+$/,"").trim(),acc:a,n:m[3]!=null?+m[3]:null});}
   });
-  st.quill={done:done,kids:kids,date:ymd(new Date())};save();quillEdit=false;render();renderOv();
+  st[lbTab]={done:done,kids:kids,date:ymd(new Date())};save();quillEdit=false;render();renderOv();
+}
+// ----- Lesson slides (Google Slides decks, embedded) -----
+var slIdx=null,slMode="teacher";
+function slidesList(){
+  var by={};SLIDE_DECKS.forEach(function(x){by[x.date]=x;});
+  (st.slidesCache||[]).forEach(function(x){by[x.date]=x;});
+  return Object.keys(by).sort().map(function(k){return by[k];});
+}
+function slidesAuto(){var l=slidesList(),t=ymd(new Date()),i=0;for(var k=0;k<l.length;k++)if(l[k].date<=t)i=k;return i;}
+function slidesCur(){var l=slidesList();if(!l.length)return null;var i=slIdx==null?slidesAuto():Math.max(0,Math.min(l.length-1,slIdx));return l[i];}
+function deckId(u){var m=String(u||"").match(/docs\.google\.com\/presentation\/d\/([\w-]+)/);return m?m[1]:"";}
+function deckEmbed(u){var id=deckId(u);return id?"https://docs.google.com/presentation/d/"+id+"/embed?start=false&loop=false&delayms=3600000":"";}
+function deckOpen(u){var id=deckId(u);return id?"https://docs.google.com/presentation/d/"+id+"/edit":safeUrl(u);}
+function deckWhen(x){return x&&x.date?parseYmd(x.date).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}):"";}
+function slidesCardBody(){
+  var x=slidesCur();if(!x)return '<div class="ph">Add a deck in data.js or the Slides tab of your Sheet.</div>';
+  return '<div class="sl-c"><div class="sl-when">'+esc(deckWhen(x))+'</div><div class="sl-name">'+esc(x.label||"Lesson slides")+'</div>'+
+    '<div class="sl-btns">'+(x.teacher?'<button class="sl-b" data-act="slides:teacher">🧑‍🏫 Teacher</button>':"")+(x.student?'<button class="sl-b" data-act="slides:student">🧑‍🎓 Student</button>':"")+'</div></div>';
+}
+function slidesBody(){
+  var x=slidesCur();
+  if(!x)return '<div class="vd-empty">No slide decks yet. Paste deck links in data.js (SLIDE_DECKS) or the Slides tab of your Sheet.</div>';
+  var u=x[slMode]||x.teacher||x.student,e=deckEmbed(u);
+  return e?'<iframe class="seat-frame sl-frame" src="'+esc(e)+'" title="'+esc(x.label||"Slides")+'" allowfullscreen></iframe>':'<div class="vd-empty">This deck link is not a Google Slides link.</div>';
+}
+function slidesRight(){
+  var x=slidesCur(),l=slidesList(),fo=safeUrl(CLASS_INFO.slidesFolder);if(!x)return fo?'<a class="ov-link" href="'+esc(fo)+'" target="_blank" rel="noopener">📁 Folder</a>':"";
+  var u=x[slMode]||x.teacher||x.student;
+  return '<span class="sl-nav"><button class="ov-link" data-act="slnav:-1" aria-label="Earlier deck">‹</button><span class="sl-lab">'+esc(deckWhen(x))+'</span><button class="ov-link" data-act="slnav:1" aria-label="Later deck">›</button></span>'+
+    '<span class="sl-mode">'+[["teacher","Teacher"],["student","Student"]].map(function(m){return x[m[0]]?'<button class="'+(slMode===m[0]?"on":"")+'" data-act="slmode:'+m[0]+'">'+m[1]+'</button>':"";}).join("")+'</span>'+
+    (u?'<a class="ov-link" href="'+esc(deckOpen(u))+'" target="_blank" rel="noopener">Open ↗</a>':"")+
+    (fo?'<a class="ov-link" href="'+esc(fo)+'" target="_blank" rel="noopener">📁 Folder</a>':"");
+}
+function loadSlides(){
+  var u=sheetUrl();if(!/\/gviz\/tq/.test(u))return;
+  fetch(u+"&sheet=Slides",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+    if(/^\s*</.test(t))throw 0;
+    var rows=parseCSV(t),head=(rows.shift()||[]).map(function(h){return h.trim().toLowerCase();});
+    var di=head.indexOf("date"),li=head.indexOf("label"),ti=head.indexOf("teacher"),si=head.indexOf("student");if(di<0||(ti<0&&si<0))throw 0;
+    var out=rows.map(function(r){return {date:normDate(r[di]),label:li>-1?String(r[li]||"").trim():"",teacher:ti>-1?safeUrl(r[ti]):"",student:si>-1?safeUrl(r[si]):""};}).filter(function(x){return x.date&&(x.teacher||x.student);});
+    var k=JSON.stringify(out);if(k===JSON.stringify(st.slidesCache||[]))return;
+    st.slidesCache=out;save();render();if(OV==="slides")renderOv();
+  }).catch(function(){});
 }
 function soundTile(){
   return '<div class="tile t-sounds" data-act="open:sounds"><div class="tile-h"><span class="tile-t">Sounds</span><span class="h-x" aria-hidden="true">⤢</span></div><div class="tile-es">Sonidos</div>'+
@@ -517,7 +555,7 @@ function sideHTML(now){
       VOICE_LEVELS.map(function(v){return '<button data-act="voice:'+v.level+'" class="v-b v'+v.level+(v.level===st.voice?" on":"")+'">'+v.level+'</button>';}).join("")+
     '</div><div class="v-name">'+vl.level+' · '+esc(vl.label)+' <i>/ '+esc(vl.es)+'</i></div><div class="v-desc">'+esc(vl.desc)+' <i>'+esc(vl.descEs)+'</i></div></div>'+
     timerHTML(false)+
-    '<div class="s-row"><button class="s-gear" data-act="open:video">▶ Video</button><button class="s-gear" data-act="open:settings">⚙ Settings</button></div>';
+    '<div class="s-row"><button class="s-gear" data-act="open:video">▶ Video</button><button class="s-gear s-lb" data-act="open:quill">🏆 Leaders</button><button class="s-gear" data-act="open:settings">⚙ Settings</button></div>';
 }
 function mainHTML(now,d,n){
   var s=sectionInfo(now);
@@ -527,7 +565,7 @@ function mainHTML(now,d,n){
     '</div><div class="col">'+
       card("target","Learning Target","Meta de aprendizaje",bi(d.learningTarget,d.learningTargetEs),"c-target")+
       card("clo","Language Objective","Objetivo de lenguaje",bi(d.clo,d.cloEs),"c-clo")+
-      card("quill","Quill Leaders","Líderes de Quill",quillCardBody(),"c-quill")+
+      card("slides","Lesson Slides","Diapositivas",slidesCardBody(),"c-slides")+
     '</div></div>'+
     '<div class="tiles">'+tilesHTML(d)+'</div>'+
     '<div class="week">'+weekHTML(n)+'</div>';
@@ -682,7 +720,11 @@ function renderEntry(){
       eCard("st","e-st","Seating Chart & Jobs","Asientos y trabajos",'<div class="e-seattabs">'+seatTabsHTML(false)+'</div>'+(seatTab==="jobs"?jobsHTML():seatGridHTML()))+
     '</div></div>'+(entryPick?pickerHTML(entryPick,d):"");
 }
+// Day-of-week color: pink Mon, yellow Tue, green Wed, cyan Thu, purple Fri.
+var DAY_COLORS=["#5DE1E6","#FF66C4","#FFDE5A","#7DD956","#5DE1E6","#CC6CE7","#FF66C4"];
+function paintDay(){var w=new Date().getDay(),r=document.documentElement;r.style.setProperty("--day",DAY_COLORS[w]);r.setAttribute("data-dow",w);}
 function render(){
+  paintDay();
   if(ENTRY){renderEntry();return;}
   if(AGENDA){renderAgenda();return;}
   var now=new Date(),n=currentDayN(now),d=getDay(n);
@@ -743,12 +785,14 @@ function sectionFor(v){
   for(var i=0;i<SECTIONS.length;i++){var s=SECTIONS[i];if(s.id===n||s.id.toLowerCase()===t||s.period.toLowerCase()===t||(n&&(s.period.match(/\d+/)||[""])[0]===n))return s;}
   return null;
 }
-function loadQuill(){
-  var u=sheetUrl();if(!/\/gviz\/tq/.test(u))return;
-  fetch(u+"&sheet=Quill",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+function loadQuill(){LEADERBOARDS.forEach(function(c){loadBoard(c.id);});}
+function loadBoard(id){
+  var c=lbCfg(id),u=sheetUrl();if(!/\/gviz\/tq/.test(u))return;
+  fetch(u+"&sheet="+encodeURIComponent(c.sheet),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
     if(/^\s*</.test(t))throw 0;
     var rows=parseCSV(t),head=(rows.shift()||[]).map(function(h){return h.trim().toLowerCase();});
-    var H=function(n){return head.indexOf(n);},pi=H("period"),ci=H("completed"),ni=H("name"),ai=H("accuracy"),vi=H("activities"),si=H("subject"),sci=H("subject completed"),sai=H("subject accuracy");if(pi<0&&ni<0&&si<0)throw 0;
+    var H=function(n){return head.indexOf(n);},A=function(){for(var i=0;i<arguments.length;i++){var x=H(arguments[i]);if(x>-1)return x;}return -1;},
+      pi=H("period"),ci=A("completed","questions","questions answered"),ni=A("name","first name"),ai=A("accuracy","smartscore","score"),vi=A("activities","skills","skills mastered"),si=A("subject","skill"),sci=A("subject completed","skill questions","skill completed"),sai=A("subject accuracy","skill smartscore","skill score");if(pi<0&&ni<0&&si<0)throw 0;
     var pct=function(v){var a=parseFloat(String(v==null?"":v).replace("%",""));if(isNaN(a))return null;if(a>0&&a<=1)a=a*100;return Math.min(100,Math.round(a));};
     var num=function(v){var n=parseInt(v,10);return isNaN(n)?null:n;};
     var done={},kids=[],subj=[];
@@ -759,7 +803,7 @@ function loadQuill(){
       var sn=si>-1?String(r[si]||"").trim():"",sc=sci>-1?num(r[sci]):null;
       if(sn&&sc!=null)subj.push({name:sn,n:sc,acc:sai>-1?pct(r[sai]):null});
     });
-    st.quillSheet={done:done,kids:kids,subj:subj,date:ymd(new Date())};save();render();if(OV==="quill")renderOv();
+    st[id+"Sheet"]={done:done,kids:kids,subj:subj,date:ymd(new Date())};save();render();if(OV==="quill")renderOv();
   }).catch(function(){});
 }
 function loadRules(){
@@ -778,7 +822,7 @@ function loadRules(){
 var OV=null,vocabOpen=null,gramShow=false;
 var OVT={donow:["Do Now","Para empezar"],agenda:["Agenda","Agenda"],target:["Learning Target","Meta de aprendizaje"],clo:["Language Objective","Objetivo de lenguaje"],standards:["Standards","Estándares"],
   task:["Today's Task","Tarea de hoy"],criteria:["Success Criteria","Criterios de éxito"],vocab:["Vocabulary","Vocabulario"],grammar:["Grammar","Gramática"],exit:["Exit Ticket","Boleto de salida"],
-  seating:["Seating Chart","Mapa de asientos"],warmup:["Warm-Up",""],drbig:["ELA Daily Review",""],quill:["Quill Leaderboard","Tabla de líderes de Quill"],more:["More","Más"],sounds:["Sounds","Sonidos"],bell:["Bellringers","Actividades de inicio"],video:["Video","Video"],rules:["Rules & Routines","Reglas y rutinas"],annotate:["Annotation Key","Clave de anotación"],timer:["Timer","Temporizador"],settings:["Settings","Ajustes"]};
+  seating:["Seating Chart","Mapa de asientos"],warmup:["Warm-Up",""],drbig:["ELA Daily Review",""],quill:["Leaderboards","Tablas de líderes"],slides:["Lesson Slides","Diapositivas"],more:["More","Más"],sounds:["Sounds","Sonidos"],bell:["Bellringers","Actividades de inicio"],video:["Video","Video"],rules:["Rules & Routines","Reglas y rutinas"],annotate:["Annotation Key","Clave de anotación"],timer:["Timer","Temporizador"],settings:["Settings","Ajustes"]};
 function seatEmbed(u){
   var m=u.match(/docs\.google\.com\/presentation\/d\/([^\/?#]+)/);
   return m?"https://docs.google.com/presentation/d/"+m[1]+"/embed?start=false&loop=false&delayms=600000":u;
@@ -790,7 +834,8 @@ function ovRight(id,d){
     return (s?'<a class="ov-link" href="'+esc(s)+'" target="_blank" rel="noopener">Slides</a>':"")+(p?'<a class="ov-link" href="'+esc(p)+'" target="_blank" rel="noopener">Lesson plan</a>':"");
   }
   if(id==="sounds")return '<button class="ov-link" data-act="sndstop">■ Stop</button>';
-  if(id==="quill"&&quillFromSheet())return '<span class="ov-es">From the Quill tab in your Sheet</span><button class="ov-link" data-act="qreload">↻ Reload</button>';
+  if(id==="slides")return slidesRight();
+  if(id==="quill"&&quillFromSheet())return '<span class="ov-es">From the '+esc(lbCfg(lbTab).sheet)+' tab in your Sheet</span><button class="ov-link" data-act="qreload">↻ Reload</button>';
   if(id==="quill")return quillEdit?'<button class="ov-link" data-act="qsave">Save</button><button class="ov-link" data-act="qedit">Cancel</button>':'<button class="ov-link" data-act="qedit">✎ Update</button>';
   if(id==="video"&&videoUrl(d))return '<a class="ov-link" href="'+esc(videoUrl(d))+'" target="_blank" rel="noopener">Open in YouTube</a>';
   if(id==="seating"&&seatUrl())return '<a class="ov-link" href="'+esc(seatUrl())+'" target="_blank" rel="noopener">Open in new tab</a>';
@@ -851,6 +896,7 @@ function ovBody(id,d,now){
     case "rules":var r=rulesList(),li=r.map(function(x,i){return '<li><b>'+(i+1)+'.</b> <span class="en">'+esc(x.rule)+'</span>'+(x.ruleEs?'<div class="es">'+esc(x.ruleEs)+'</div>':"")+'</li>';}).join("");
       return '<div class="rv"><ul class="rv-track" style="animation-duration:'+Math.max(20,r.length*5)+'s">'+li+li+'</ul></div>';
     case "quill":return quillBody();
+    case "slides":return slidesBody();
     case "more":return '<div class="mo">'+MORE.map(function(m){return '<button class="mo-b" data-act="open:'+m[0]+'"><span class="mo-ic">'+m[3]+'</span><span class="mo-t">'+m[1]+'</span><i>'+m[2]+'</i><span class="mo-p">'+tilePreview(m[0],getDay(currentDayN(new Date())))+'</span></button>';}).join("")+'</div>';
     case "settings":return settingsBody(now);
     case "warmup":return warmBody(now);
@@ -884,6 +930,10 @@ function act(a,el,e){
     case "qedit":quillEdit=!quillEdit;renderOv();return;
     case "qsave":quillSave();return;
     case "qreload":loadQuill();return;
+    case "lbtab":lbTab=p[1];quillEdit=false;renderOv();return;
+    case "slides":slMode=p[1];openOv("slides");return;
+    case "slmode":slMode=p[1];renderOv();return;
+    case "slnav":var sl=slidesList(),si0=slIdx==null?slidesAuto():slIdx;slIdx=Math.max(0,Math.min(sl.length-1,si0+(+p[1])));render();renderOv();return;
     case "cares":st.cares=CARES[(CARES.indexOf(st.cares)+1)%CARES.length];save();render();return;
     case "voice":st.voice=+p[1];save();render();return;
     case "tpreset":tSet(+p[1]*60);return;
@@ -908,7 +958,7 @@ function act(a,el,e){
     case "sndstop":stopSounds();return;
     case "zoom":st.zoom=p[1]==="auto"?1:Math.max(0.5,Math.min(1.5,Math.round(((st.zoom||1)+(p[1]==="in"?0.05:-0.05))*100)/100));save();scaleBoard(true);renderOv();return;
     case "sheetsave":st.sheetUrl=$("#sheetIn").value.trim();save();loadSheet();return;
-    case "sheetreload":loadSheet();loadRules();loadAnnotations();loadEntry();loadBells();loadQuill();return;
+    case "sheetreload":loadSheet();loadRules();loadAnnotations();loadEntry();loadBells();loadQuill();loadSlides();return;
     case "emax":entryMax=entryMax===p[1]?"":p[1];entryKey="";render();return;
     case "epick":entryPick=p[1]||"";entryKey="";render();return;
     case "etog":togglePick(p[1],+p[2]);entryKey="";render();return;
@@ -1110,7 +1160,7 @@ function renderAgenda(){
   var ann=annList2(now);
   $("#agBtns").innerHTML=(w>=1&&w<=4?'<button class="ag-b" data-act="open:warmup"><span>☀️</span>Warm-Up</button>':"")+
     '<button class="ag-b" data-act="open:seating"><span>🪑</span>Seating Chart</button><button class="ag-b" data-act="open:sounds"><span>🔔</span>Sounds</button>'+
-    '<button class="ag-q" data-act="open:quill"><b>Quill Leaders</b><span>'+NE(quillPreview())+'</span></button>';
+    '<button class="ag-b ag-sl" data-act="slides:student"><span>📽️</span>Lesson Slides</button>';
   $("#agRight").innerHTML=(p&&p.step!=null?closingCard(p):agCard("ag-agenda","Agenda",agAgenda(d,s.minsIn)))+
     (p&&p.step!=null?"":agCard("ag-need","You Need",mats.length?'<div class="nd">'+mats.map(function(m){return '<span class="nd-i"><span>'+matIcon(m)+'</span>'+esc(m)+'</span>';}).join("")+'</div>':'<div class="ph">Nothing extra today</div>'))+
     agCard("ag-ann","Announcements",ann.length?'<div class="an2">'+ann.map(function(a){return '<div class="an2-i">'+(a.when?'<span>'+esc(a.when)+'</span>':"")+'<b>'+esc(a.text)+'</b></div>';}).join("")+'</div>':'<div class="ph">No announcements</div>');
@@ -1129,8 +1179,8 @@ function renderChyronAgenda(){
 if(ENTRY)document.body.classList.add("entry");
 if(AGENDA){document.body.classList.add("agenda");loadAnnouncements();setInterval(loadAnnouncements,5*60*1000);}
 importSeatsFromHash();
-scaleBoard(true);render();renderChyron();loadSheet();loadRules();loadAnnotations();loadEntry();loadBells();loadQuill();
-setInterval(function(){loadSheet();loadRules();loadAnnotations();loadEntry();loadBells();loadQuill();},5*60*1000);
+scaleBoard(true);render();renderChyron();loadSheet();loadRules();loadAnnotations();loadEntry();loadBells();loadQuill();loadSlides();
+setInterval(function(){loadSheet();loadRules();loadAnnotations();loadEntry();loadBells();loadQuill();loadSlides();},5*60*1000);
 var lastMin=new Date().getMinutes();
 setInterval(function(){
   tickTimers();
