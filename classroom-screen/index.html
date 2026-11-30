@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Classroom Screen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@300;400;900&family=Share+Tech+Mono&family=Raleway:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Londrina+Solid:wght@300;400;900&family=Share+Tech+Mono&family=Raleway:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
 <style>
 :root{--maroon:#6B173A;--maroon-d:#4F1029;--gold:#D7A629;--gold-l:#FFF2CC;--ink:#20252B;--slate:#5E6670;--stone:#D8D2C8;--cream:#FAF7F0;--red:#C8413B;--green:#3D8B61;--bg:#E9E3D8;--tan:#F3DDB0}
 *{box-sizing:border-box}
@@ -578,6 +578,64 @@ body.no-es .fn-j{font-size:21px;padding:4px 0}
 .fn-ri{flex-shrink:0;background:rgba(255,255,255,.1);border-radius:8px;padding:4px 12px;display:flex;flex-direction:column}
 .fn-ri span{font-size:17px;text-transform:uppercase;letter-spacing:.05em;color:var(--day);font-weight:700}
 .fn-ri b{font-size:21px;color:var(--chalk);white-space:nowrap}
+
+/* Readable from the back of the room (agenda view) */
+body.agenda{--f-body:"Atkinson Hyperlegible",Verdana,sans-serif}
+body.agenda #board,body.agenda #board button,body.agenda #board input{font-family:"Atkinson Hyperlegible",Verdana,sans-serif}
+body.agenda .h-t,body.agenda .ag-today,body.agenda .s-subj,body.agenda .s-lbl,body.agenda .ch-l,body.agenda .ag-b,body.agenda .wk-home,body.agenda .wk-d b,body.agenda .cl-h b,body.agenda .v-name,body.agenda .s-cv,body.agenda .s-time,body.agenda .ag-phase{font-family:var(--f-label)}
+body.agenda .s-who,body.agenda .s-date{display:none}
+body.agenda .s-lbl{font-size:22px}
+body.agenda .v-desc{font-size:24px}
+body.agenda .v-name{display:flex;align-items:center;gap:10px}.v-ic{font-size:40px;line-height:1}
+body.agenda .s-sec,body.agenda .s-now{font-size:24px}
+body.agenda .side-btns button,body.agenda .s-row button{font-size:24px}
+body.agenda .ag-b{font-size:30px;gap:10px}
+body.agenda .ag-b span{font-size:60px}
+body.agenda .ag-sl{background:var(--day);color:var(--ink)}
+body.agenda .ag-sl::before{background:repeating-linear-gradient(45deg,#fff 0 10px,var(--ink) 10px 14px)}
+body.agenda .h-x,body.agenda #drHead .h-x{font-size:24px}
+.ag-agenda .ag.ag2{grid-template-columns:64px 1fr auto!important;align-items:center;font-size:42px;padding:.16em .4em;column-gap:.4em}
+.ag2 .ag-ic{font-size:52px;line-height:1;text-align:center}
+.ag2 .ag-en{font-family:var(--f-label);font-weight:400}
+.ag2 .ag-t{font-size:26px;font-weight:700;color:var(--ink);background:var(--cream);border-radius:99px;padding:4px 16px;white-space:nowrap}
+.ag2.now .ag-t{background:var(--ink);color:#fff}
+.an3{flex-direction:row!important;align-items:center;gap:16px;padding:8px 16px!important}
+.an3>i{font-style:normal;font-size:46px;line-height:1}
+.an3>div{display:flex;flex-direction:column}
+.an3 b{font-size:32px!important;line-height:1.1}
+.an3 span{font-size:22px!important;color:#4a4f57!important;text-transform:none!important;letter-spacing:0!important;font-weight:700}
+.wk2{cursor:default;display:flex;flex-direction:column;justify-content:center}
+.wk2 .wk-d span{font-size:22px}
+.wk-ev{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:700;line-height:1.1;margin-top:2px}
+.wk-ev span{font-size:32px}
+body.agenda .wk-home{font-size:30px}
+.cl-ic{font-style:normal;font-size:38px;line-height:1}
+body.agenda .cl-h{align-items:center}
+body.agenda .cl-h span{font-size:22px;margin-left:auto}
+body.agenda .cl-h b{font-size:36px}
+body.agenda .cl-s ul{list-style:none;padding-left:0;font-size:30px;display:flex;flex-wrap:wrap;gap:6px 24px}
+body.agenda .cl-s.on ul{font-size:34px}
+body.agenda .nd-i{font-size:32px}
+body.agenda .ch-one{font-size:44px}
+body.agenda #board .t-display{font-family:"Share Tech Mono",ui-monospace,monospace}
+body.agenda .card-b,body.agenda .card-b b,body.agenda .card-b span:not(.ag-en),body.agenda .nd-i,body.agenda #drHead .h-x,body.agenda .ch-one{font-family:"Atkinson Hyperlegible",Verdana,sans-serif}
+body.agenda .ag2 .ag-en{font-family:var(--f-label)}
+body.agenda #drHead .h-x{font-size:24px;color:#3d424a;opacity:1}
+.an3{flex-direction:row!important;align-items:center;gap:14px;padding:4px 16px!important}
+.an3>i{font-size:40px}
+.an3>div{flex-direction:row!important;align-items:baseline;justify-content:space-between;flex:1;gap:12px}
+.an3 b{font-size:30px!important}
+.an3 span{font-size:22px!important;white-space:nowrap}
+body.agenda .an2{gap:6px}
+.wk2{flex-direction:row!important;align-items:center;justify-content:flex-start;gap:14px;padding:4px 12px}
+.wk2 .wk-d{flex:none;text-align:center}
+.wk-ev{flex-direction:column;align-items:flex-start;gap:0;font-size:20px;margin:0}
+.wk-ev span{font-size:34px;line-height:1}
+body.agenda .nd-i{font-size:28px;padding:6px 14px;gap:8px}
+body.agenda .nd{gap:8px}
+body.agenda .ag-agenda{flex:1.05}
+body.agenda .cl-s{color:#3d424a}
+#board button:focus-visible,#board a:focus-visible{outline:4px solid #FFDE5A;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -588,7 +646,7 @@ body.no-es .fn-j{font-size:21px;padding:4px 0}
   <div id="overlay"></div>
 </div>
 <script src="vendor/qrcode.js"></script>
-<script src="data.js?v=20261130b"></script>
-<script src="app.js?v=20261130b"></script>
+<script src="data.js?v=20261130c"></script>
+<script src="app.js?v=20261130c"></script>
 </body>
 </html>

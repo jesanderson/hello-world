@@ -164,14 +164,17 @@ var SECTIONS=[
 ];
 
 // Same five blocks every day. Format: start-end minutes, English / Spanish, separated by |
-var AGENDA_DEFAULT="0-5 Do Now / Para empezar|5-15 Mini lesson / Minilección|15-30 Activity / Actividad|30-55 Work time / Tiempo de trabajo|55-58 Wrap up / Cierre";
+var AGENDA_DEFAULT="0-10 Daily Review|10-50 Lesson|50-58 Wrap-Up";
+// Icons for the big classroom screen. First keyword match wins.
+var AGENDA_ICONS=[["review","📝"],["warm","☀️"],["do now","✏️"],["lesson","📖"],["read","📖"],["mini","🧑‍🏫"],["activity","🧩"],["work","💻"],["writ","✍️"],["wrap","✅"],["exit","🎟️"],["test","🧠"]];
+var EVENT_ICONS=[["picture","📸","Picture Day"],["star","⭐","STAR Test"],["cda","📝","CDA Makeups"],["grade","📊","Grades Due"],["happy break","🎄","No School"],["vacation","🏖️","Vacation"],["no classes","🏠","No School"],["launch","🚀","Unit 3 Starts"],["access","🗣️","ACCESS Testing"],["conference","👪","Conferences"],["market","🛍️","Eagles Market"],["family","👪","Family Night"]];
 
 var VOICE_LEVELS=[
-  {level:0,label:"Silent",es:"Silencio",desc:"No voices.",descEs:"Sin voces."},
-  {level:1,label:"Whisper",es:"Susurro",desc:"Only if you need help.",descEs:"Solo si necesitas ayuda."},
-  {level:2,label:"Table Talk",es:"Voz de mesa",desc:"Only your table can hear you.",descEs:"Solo tu mesa te escucha."},
-  {level:3,label:"Presenter",es:"Presentador",desc:"The whole room can hear you.",descEs:"Todo el salón te escucha."},
-  {level:4,label:"Outside",es:"Afuera",desc:"Outside voice. Never in class.",descEs:"Voz de afuera. Nunca en clase."}
+  {level:0,icon:"🤫",label:"Silent",es:"Silencio",desc:"No voices.",descEs:"Sin voces."},
+  {level:1,icon:"🤏",label:"Whisper",es:"Susurro",desc:"Only if you need help.",descEs:"Solo si necesitas ayuda."},
+  {level:2,icon:"👥",label:"Table Talk",es:"Voz de mesa",desc:"Only your table can hear you.",descEs:"Solo tu mesa te escucha."},
+  {level:3,icon:"🎤",label:"Presenter",es:"Presentador",desc:"The whole room can hear you.",descEs:"Todo el salón te escucha."},
+  {level:4,icon:"📢",label:"Outside",es:"Afuera",desc:"Outside voice. Never in class.",descEs:"Voz de afuera. Nunca en clase."}
 ];
 
 var CARES=["Cooperation","Acceptance","Respect","Eagerness to Learn","Safety"];
@@ -495,7 +498,7 @@ var SCHOOL_EVENTS=[
 ];
 // Closing routine, by minutes left in class.
 var CLOSING_STEPS=[
-  {from:10,to:5,title:"Wrap up",items:["Get ready to share","Discuss homework and check for understanding","Review tomorrow","Reminders"]},
-  {from:5,to:3,title:"Clean Up and Pack Up",items:["Clean your area","Turn in your work","Pack up your things"]},
-  {from:3,to:0,title:"Wait to be released to line up",items:["Stay in your seat until you are released"]}
+  {from:10,to:5,title:"Wrap Up",icon:"✅",items:["🗣️ Share","📅 Tomorrow","📣 Reminders"]},
+  {from:5,to:3,title:"Clean Up",icon:"🧹",items:["🧽 Clean your area","📥 Turn in work","🎒 Pack up"]},
+  {from:3,to:0,title:"Stay Seated",icon:"🪑",items:["Wait to be released"]}
 ];
