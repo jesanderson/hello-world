@@ -9,6 +9,8 @@ var CLASS_INFO={
   planFolder:"https://drive.google.com/drive/folders/1riXzHCIt2zE8kgaTR1Neo77O0kEJO3p1",
   videoUrl:"https://www.youtube.com/watch?v=oOTlHbxVAAM",
   sheetCsvUrl:"https://docs.google.com/spreadsheets/d/1l6UHAtO9B4MJKXH2S3NCJmM6BIMF1BrUJl0vAkjvaMc/edit",
+  spanish:false, // true shows the Spanish lines again
+  accent:"#FF66C4", // pink and black every day. Delete this line to use the day-of-week colors.
   slidesFolder:"https://drive.google.com/drive/folders/1vIc0N1jGkaNy8NOTikiXQks9JX0m8u7n"
 };
 
@@ -36,9 +38,9 @@ var SLIDE_DECKS=[
 
 // Leaderboards. Each one reads a tab of the same name in the Sheet, or can be typed in on the board.
 var LEADERBOARDS=[
-  {id:"quill",name:"Quill",sheet:"Quill",perClass:"Activities completed",perClassEs:"Actividades completadas",
+  {id:"quill",name:"Quill",logo:"img/quill-logo.svg",sheet:"Quill",perClass:"Activities completed",perClassEs:"Actividades completadas",
    score:"Accuracy",scoreEs:"Precisión",unit:"%",count:"Completed",countEs:"Más actividades",bySubject:"By Subject",bySubjectEs:"Por tema"},
-  {id:"ixl",name:"IXL",sheet:"IXL",perClass:"Questions answered",perClassEs:"Preguntas contestadas",
+  {id:"ixl",name:"IXL",logo:"img/ixl-logo.svg",sheet:"IXL",perClass:"Questions answered",perClassEs:"Preguntas contestadas",
    score:"SmartScore",scoreEs:"SmartScore",unit:"",count:"Skills Mastered",countEs:"Destrezas dominadas",bySubject:"By Skill",bySubjectEs:"Por destreza"},
   {id:"pbis",name:"PBIS",sheet:"PBIS",perClass:"PBIS points",perClassEs:"Puntos PBIS",
    score:null,scoreEs:"",unit:"",count:"PBIS Points",countEs:"Puntos PBIS",bySubject:"By Job",bySubjectEs:"Por trabajo"}
@@ -46,8 +48,8 @@ var LEADERBOARDS=[
 
 // Early finishers choice board (last 10 minutes of class). Edit the steps here.
 var FINISHERS=[
-  {id:"ixl",icon:"💻",title:"IXL",titleEs:"IXL",steps:["Open IXL from Clever.","Do the skill your teacher assigned.","Keep going until your SmartScore hits 80."],stepsEs:["Abre IXL desde Clever.","Haz la destreza asignada.","Sigue hasta llegar a 80 de SmartScore."]},
-  {id:"quill",icon:"✍️",title:"Quill",titleEs:"Quill",steps:["Open Quill from Clever.","Finish your next assigned activity.","Read each sentence out loud in your head before you submit."],stepsEs:["Abre Quill desde Clever.","Termina tu próxima actividad.","Lee cada oración en tu mente antes de entregar."]},
+  {id:"ixl",icon:"💻",logo:"img/ixl-logo.svg",title:"IXL",titleEs:"IXL",steps:["Open IXL from Clever.","Do the skill your teacher assigned.","Keep going until your SmartScore hits 80."],stepsEs:["Abre IXL desde Clever.","Haz la destreza asignada.","Sigue hasta llegar a 80 de SmartScore."]},
+  {id:"quill",icon:"✍️",logo:"img/quill-logo.svg",title:"Quill",titleEs:"Quill",steps:["Open Quill from Clever.","Finish your next assigned activity.","Read each sentence out loud in your head before you submit."],stepsEs:["Abre Quill desde Clever.","Termina tu próxima actividad.","Lee cada oración en tu mente antes de entregar."]},
   {id:"pbis",icon:"🤝",title:"Help the Room",titleEs:"Ayuda en el salón",steps:["Raise your hand and ask for a job.","Pass out or collect materials, tidy the library, or wipe desks.","Earn PBIS points for helping."],stepsEs:["Levanta la mano y pide un trabajo.","Reparte o recoge materiales, ordena la biblioteca o limpia mesas.","Gana puntos PBIS por ayudar."]}
 ];
 // PBIS notes on the early finishers board. Edit the text here.

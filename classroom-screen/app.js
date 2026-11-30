@@ -447,7 +447,7 @@ function quillFromSheet(){return lbFromSheet(lbTab);}
 function qlList(list,val){return '<ol class="ql-k">'+list.map(function(k,i){return '<li'+(i<3?' class="ql-m"':"")+'><span class="ql-r">'+(["🥇","🥈","🥉"][i]||(i+1))+'</span><span class="ql-kn">'+esc(k.name)+'</span><span class="ql-n">'+val(k)+'</span></li>';}).join("")+'</ol>';}
 function lbTabsHTML(){
   return '<div class="lb-tabs">'+LEADERBOARDS.map(function(c){var p=lbPeriods(c.id)[0];
-    return '<button class="'+(lbTab===c.id?"on":"")+'" data-act="lbtab:'+c.id+'"><b>'+esc(c.name)+'</b>'+(p&&p.n?'<span>🏆 '+esc(p.s.period.replace(/Period\s*/i,"P"))+'</span>':"")+'</button>';}).join("")+'</div>';
+    return '<button class="'+(lbTab===c.id?"on":"")+'" data-act="lbtab:'+c.id+'">'+(c.logo?'<img class="lb-logo" src="'+esc(c.logo)+'" alt="'+esc(c.name)+'">':'<b>'+esc(c.name)+'</b>')+(p&&p.n?'<span>🏆 '+esc(p.s.period.replace(/Period\s*/i,"P"))+'</span>':"")+'</button>';}).join("")+'</div>';
 }
 function quillBody(){
   var id=lbTab,c=lbCfg(id),q=lbData(id);
@@ -460,7 +460,7 @@ function quillBody(){
   return lbTabsHTML()+'<div class="ql'+(c.score?"":" ql-2")+'"><div class="ql-stack"><section class="ql-col"><div class="ql-h">'+esc(c.perClass)+' <i>/ '+esc(c.perClassEs)+'</i></div>'+
     per.map(function(x,i){return '<div class="ql-p'+(i===0&&x.n?" ql-1":"")+'"><span class="ql-r">'+(i+1)+'</span><span class="ql-pn">'+esc(x.s.period)+'</span><span class="ql-bar"><b style="width:'+Math.round(x.n/max*100)+'%"></b></span><span class="ql-n">'+x.n+'</span></div>';}).join("")+'</section>'+
     '<section class="ql-col"><div class="ql-h">'+esc(c.bySubject)+' <i>/ '+esc(c.bySubjectEs)+'</i></div>'+
-    (sub.length?'<div class="ql-sub">'+sub.map(function(x){return '<div class="ql-s"><span class="ql-sn" title="'+esc(x.name)+'">'+esc(x.name)+'</span><span class="ql-bar"><b style="width:'+Math.max(2,Math.round(x.n/smax*100))+'%"></b></span><span class="ql-n">'+x.n+(x.acc!=null?'<i> · '+x.acc+c.unit+'</i>':"")+'</span></div>';}).join("")+'</div>':'<div class="vd-empty">Add these in the '+esc(c.sheet)+' tab of your Sheet.</div>')+'</section></div>'+
+    (sub.length?'<div class="ql-sub">'+sub.map(function(x){return '<div class="ql-s"><span class="ql-sn" title="'+esc(x.name)+'">'+esc(x.name)+'</span><span class="ql-bar"><b style="width:'+Math.max(2,Math.round(x.n/smax*100))+'%"></b></span><span class="ql-n">'+x.n+(x.acc!=null?'<span class="ql-acc"> · '+x.acc+c.unit+'</span>':"")+'</span></div>';}).join("")+'</div>':'<div class="vd-empty">Add these in the '+esc(c.sheet)+' tab of your Sheet.</div>')+'</section></div>'+
     (c.score?'<section class="ql-col"><div class="ql-h">Top 10 '+esc(c.score)+' <i>/ '+esc(c.scoreEs)+'</i></div>'+(top.length?qlList(top,function(k){return k.acc+c.unit;}):empty)+'</section>':"")+
     '<section class="ql-col"><div class="ql-h">Top 10 '+esc(c.count)+' <i>/ '+esc(c.countEs)+'</i></div>'+(vol.length?qlList(vol,function(k){return k.n;}):empty)+'</section></div>'+
     (q.date?'<div class="ql-date">Updated '+esc(fmtDt(q.date))+'</div>':"");
@@ -494,18 +494,26 @@ function finishBody(now){
   var sec=finSec||seatSection(),secObj=SECTIONS.filter(function(x){return x.id===sec;})[0]||SECTIONS[0],ja=jobAssign(sec);
   var jobsCard='<section class="fn-c fn-jobs"><div class="fn-h"><span class="fn-ic">🏅</span><div><div class="fn-t">Class Jobs</div><div class="fn-te">Trabajos de clase</div></div></div>'+
     '<div class="fn-secs">'+SECTIONS.map(function(x){return '<button class="'+(x.id===sec?"on":"")+'" data-act="finsec:'+x.id+'">'+esc(x.period.replace(/Period\s*/i,"P"))+'</button>';}).join("")+'</div>'+
-    '<div class="fn-jl">'+jobList().map(function(jb){var who=(ja[jb.id]||[]).filter(Boolean);return '<div class="fn-j"><span>'+esc(jb.icon||"⭐")+'</span><b>'+esc(jb.name)+'</b><em>'+(who.length?esc(who.map(function(n){return n.split(" ")[0];}).join(", ")):'<i>open</i>')+'</em></div>';}).join("")+'</div>'+
+    '<div class="fn-jl">'+jobList().map(function(jb){var who=(ja[jb.id]||[]).filter(Boolean);return '<div class="fn-j"><span>'+esc(jb.icon||"⭐")+'</span><b>'+esc(jb.name)+'</b><em>'+(who.length?esc(who.map(function(n){return n.split(" ")[0];}).join(", ")):'<span class="fn-open">open</span>')+'</em></div>';}).join("")+'</div>'+
     '<ul class="fn-rules">'+PBIS_INFO.rules.map(function(x,j){return '<li>'+esc(x)+(PBIS_INFO.rulesEs[j]?'<i>'+esc(PBIS_INFO.rulesEs[j])+'</i>':"")+'</li>';}).join("")+'</ul>'+
     '<button class="fn-edit" data-act="finjobs:'+esc(sec)+'">✎ Assign jobs for '+esc(secObj.period)+'</button></section>';
-  return (PBIS_INFO.banner?'<div class="fn-ban"><span>🍬</span><div><b>'+esc(PBIS_INFO.banner)+'</b><i>'+esc(PBIS_INFO.bannerEs||"")+'</i></div><span>🎟️</span></div>':"")+
+  return (PBIS_INFO.banner?'<div class="fn-ban"><img class="fn-cane" src="img/candy-cane.svg" alt=""><div><b>'+esc(PBIS_INFO.banner)+'</b><i>'+esc(PBIS_INFO.bannerEs||"")+'</i></div><img class="fn-cane fn-cane-r" src="img/candy-cane.svg" alt=""></div>':"")+
   '<div class="fn">'+FINISHERS.map(function(f,i){
-    return '<section class="fn-c"><div class="fn-h"><span class="fn-n">'+(i+1)+'</span><span class="fn-ic">'+f.icon+'</span><div><div class="fn-t">'+esc(f.title)+'</div><div class="fn-te">'+esc(f.titleEs)+'</div></div></div>'+
+    return '<section class="fn-c"><div class="fn-h"><span class="fn-n">'+(i+1)+'</span>'+(f.logo?'<img class="fn-logo" src="'+esc(f.logo)+'" alt="'+esc(f.title)+' logo">':'<span class="fn-ic">'+f.icon+'</span>')+'<div>'+(f.logo?"":'<div class="fn-t">'+esc(f.title)+'</div>')+'<div class="fn-te">'+esc(f.titleEs)+'</div></div></div>'+
       '<ol class="fn-s">'+f.steps.map(function(x,j){return '<li>'+esc(x)+(f.stepsEs&&f.stepsEs[j]?'<i>'+esc(f.stepsEs[j])+'</i>':"")+'</li>';}).join("")+'</ol>'+
       '<div class="fn-lbw" data-act="lbopen:'+f.id+'">'+finMini(f.id)+'</div></section>';
   }).join("")+jobsCard+'</div>'+
   '<section class="fn-r"><div class="fn-rh">Reminders <i>/ Recordatorios</i></div><div class="fn-rl">'+(r.length?r.map(function(x){return '<div class="fn-ri"><span>'+esc(x.when)+'</span><b>'+esc(x.text)+'</b></div>';}).join(""):'<div class="fn-empty">No reminders this week.</div>')+'</div></section>';
 }
 var finShown="",finSec="";
+// Countdown to the bell for the current class, with a bar that empties over the last FINISH_MINUTES.
+function bellHTML(now){
+  var s=sectionInfo(now);
+  if(!s.sec||s.left==null)return '<span class="fb-l">Bell</span><span class="fb-t">--:--</span><span class="fb-bar"><b style="width:0"></b></span>';
+  var end=atTime(now,s.sec.end),secs=Math.max(0,Math.round((end-now)/1000)),win=FINISH_MINUTES*60;
+  var pct=Math.max(0,Math.min(100,secs/win*100));
+  return '<span class="fb-l">Bell in</span><span class="fb-t'+(secs<=120?" low":"")+'">'+Math.floor(secs/60)+':'+pad(secs%60)+'</span><span class="fb-bar"><b style="width:'+pct.toFixed(1)+'%"></b></span>';
+}
 function finishTick(now){
   var s=sectionInfo(now);if(!s.sec||s.left==null||st.section!=="auto")return;
   var k=s.sec.id+ymd(now),w=now.getDay();if(w<1||w>5)return;
@@ -610,7 +618,9 @@ function mainHTML(now,d,n){
     '<div class="week">'+weekHTML(n)+'</div>';
 }
 var VIEW=(new URLSearchParams(location.search).get("view")||"").toLowerCase(),ENTRY=VIEW==="entry"||VIEW==="hallway",AGENDA=VIEW==="agenda";
-function NE(h){return AGENDA?String(h).replace(/<i>[^<]*<\/i>/g,""):h;}
+// Spanish is off unless CLASS_INFO.spanish is true. NE() strips the Spanish (<i>) parts of any HTML.
+var ES=CLASS_INFO.spanish===true;
+function NE(h){return (AGENDA||!ES)?String(h).replace(/<i>[^<]*<\/i>/g,""):h;}
 function entryList(){return (st.entryCache&&st.entryCache.length)?st.entryCache:ENTRY_DEFAULT;}
 function matIcon(m){var s=m.toLowerCase();for(var i=0;i<MATERIAL_ICONS.length;i++){if(new RegExp("(^|[^a-z])"+MATERIAL_ICONS[i][0]).test(s))return MATERIAL_ICONS[i][1];}return "📌";}
 var entryKey="",entryMax="";
@@ -641,7 +651,7 @@ function togglePick(kind,idx){
 }
 function pickerHTML(kind,d){
   var bank=bankFor(kind,d),cur=picksFor(kind,d).map(function(x){return x.text;});
-  return '<div class="pk-back"><div class="pk"><header class="pk-h"><span>'+(kind==="rt"?"When You Come In":"Materials to Have Ready")+' <i>Choose for today / Elige para hoy</i></span><button class="pk-done" data-act="epick:">Done</button></header>'+
+  return '<div class="pk-back"><div class="pk"><header class="pk-h"><span>'+(kind==="rt"?"When You Come In":"Materials to Have Ready")+' <i>Choose for today</i></span><button class="pk-done" data-act="epick:">Done</button></header>'+
     '<div class="pk-list">'+bank.map(function(x,i){var on=cur.indexOf(x.text)>-1;return '<button class="pk-i'+(on?" on":"")+'" data-act="etog:'+kind+':'+i+'"><span class="pk-box">'+(on?"✓":"")+'</span><span class="e-ic">'+esc(kind==="rt"?(x.icon||"📌"):matIcon(x.text))+'</span><span><b>'+esc(x.text)+'</b>'+(x.textEs?'<i>'+esc(x.textEs)+'</i>':"")+'</span></button>';}).join("")+'</div>'+
     '<footer class="pk-f"><button data-act="ereset:'+kind+'">Reset to today\'s default</button></footer></div></div>';
 }
@@ -683,7 +693,7 @@ function jobsHTML(){
   var modal="";
   if(jobPick){var cur=(a[jobPick.id]||[])[jobPick.k]||"",used={};Object.keys(a).forEach(function(id){(a[id]||[]).forEach(function(n){used[n]=1;});});
     modal='<div class="pk-back"><div class="pk"><header class="pk-h"><span>Choose a student <i>Elige a un estudiante</i></span><button class="pk-done" data-act="jobpick:">Cancel</button></header>'+
-      '<div class="pk-list">'+(names.length?names.map(function(n,i){return '<button class="pk-i'+(n===cur?" on":"")+'" data-act="jobset:'+i+'"><span class="pk-box">'+(n===cur?"✓":"")+'</span><span><b>'+esc(n)+'</b>'+(used[n]&&n!==cur?'<i>already has a job</i>':"")+'</span></button>';}).join(""):'<div class="seat-tip">No names yet. Add names on the 24 desks tab first.</div>')+'</div>'+
+      '<div class="pk-list">'+(names.length?names.map(function(n,i){return '<button class="pk-i'+(n===cur?" on":"")+'" data-act="jobset:'+i+'"><span class="pk-box">'+(n===cur?"✓":"")+'</span><span><b>'+esc(n)+'</b>'+(used[n]&&n!==cur?'<span class="pk-note">already has a job</span>':"")+'</span></button>';}).join(""):'<div class="seat-tip">No names yet. Add names on the 24 desks tab first.</div>')+'</div>'+
       '<footer class="pk-f"><button data-act="jobset:-1">Clear this job</button> <button data-act="jobset:type">Type a name</button></footer></div></div>';}
   if(jobEdit){
     modal='<div class="pk-back"><div class="pk"><header class="pk-h"><span>Edit jobs <i>Editar trabajos</i></span><button class="pk-done" data-act="jobedit:off">Done</button></header>'+
@@ -750,25 +760,25 @@ function renderEntry(){
   var t=$("#eTime");if(t)t.textContent=now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   var rts=picksFor("rt",d),mats=picksFor("mt",d);
   var k=JSON.stringify([n,d.date,rts,mats,entryMax,entryPick,st.seats,st.seatLayout,seatMode,seatPick,seatShare,seatTab,st.jobs,st.jobAssign,st.doorDesk,jobPick,jobEdit,seatSection(),now.toDateString()]);if(k===entryKey)return;entryKey=k;
-  $("#entry").innerHTML='<div class="e-wrap">'+
+  $("#entry").innerHTML=NE('<div class="e-wrap">'+
     '<header class="e-h"><div><div class="e-cls">'+esc(CLASS_INFO.subject)+' · '+esc(CLASS_INFO.teacher)+' · '+esc(CLASS_INFO.room)+'</div><div class="e-wel">Welcome, Eagles! 🦅<i>¡Bienvenidos, Águilas!</i></div></div>'+
     '<div class="e-when"><div id="eTime">'+now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+'</div><div>'+now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+' · Day '+n+'</div></div></header>'+
     '<div class="e-grid">'+
       eCard("rt","e-rt","When You Come In","Al llegar",'<div class="e-list">'+(rts.length?rts.map(function(x){return eItem(x.icon||"📌",x.text,x.textEs);}).join(""):eItem("📌","Nothing chosen yet","Nada elegido todavía"))+'</div>',true)+
       eCard("mt","e-mt","Materials to Have Ready","Materiales listos",'<div class="e-list">'+(mats.length?mats.map(function(m){return eItem(matIcon(m.text),m.text,m.textEs);}).join(""):eItem("📌","Nothing extra today","Nada extra hoy"))+'</div>',true)+
       eCard("st","e-st","Seating Chart & Jobs","Asientos y trabajos",'<div class="e-seattabs">'+seatTabsHTML(false)+'</div>'+(seatTab==="jobs"?jobsHTML():seatGridHTML()))+
-    '</div></div>'+(entryPick?pickerHTML(entryPick,d):"");
+    '</div></div>'+(entryPick?pickerHTML(entryPick,d):""));
 }
 // Day-of-week color: pink Mon, yellow Tue, green Wed, cyan Thu, purple Fri.
 var DAY_COLORS=["#5DE1E6","#FF66C4","#FFDE5A","#7DD956","#5DE1E6","#CC6CE7","#FF66C4"];
-function paintDay(){var w=new Date().getDay(),r=document.documentElement;r.style.setProperty("--day",DAY_COLORS[w]);r.setAttribute("data-dow",w);}
+function paintDay(){var w=new Date().getDay(),r=document.documentElement;r.style.setProperty("--day",CLASS_INFO.accent||DAY_COLORS[w]);r.setAttribute("data-dow",w);}
 function render(){
   paintDay();
   if(ENTRY){renderEntry();return;}
   if(AGENDA){renderAgenda();return;}
   var now=new Date(),n=currentDayN(now),d=getDay(n);
-  $("#side").innerHTML=sideHTML(now);
-  $("#mainBody").innerHTML=mainHTML(now,d,n);
+  $("#side").innerHTML=NE(sideHTML(now));
+  $("#mainBody").innerHTML=NE(mainHTML(now,d,n));
   fitAll($("#mainBody"));
 }
 
@@ -780,7 +790,7 @@ function renderChyron(){
   var r=rulesList(),k=JSON.stringify(r);if(k===rulesKey)return;rulesKey=k;
   var items=r.map(function(x,i){return '<span class="ch-i"><b>'+(i+1)+'.</b> '+esc(x.rule)+(x.ruleEs?' <i>/ '+esc(x.ruleEs)+'</i>':"")+'</span>';}).join("");
   var chars=r.reduce(function(a,x){return a+x.rule.length+(x.ruleEs||"").length;},0);
-  $("#chyron").innerHTML='<div class="ch-l">Rules &amp; Routines<i>Reglas y rutinas</i></div><div class="ch-win"><div class="ch-track" style="animation-duration:'+Math.max(30,Math.round(chars*0.22))+'s">'+items+items+'</div></div><span class="h-x ch-x" aria-hidden="true">⤢</span>';
+  $("#chyron").innerHTML=NE('<div class="ch-l">Rules &amp; Routines<i>Reglas y rutinas</i></div><div class="ch-win"><div class="ch-track" style="animation-duration:'+Math.max(30,Math.round(chars*0.22))+'s">'+items+items+'</div></div><span class="h-x ch-x" aria-hidden="true">⤢</span>');
 }
 function rulesUrl(){var u=sheetUrl();return /\/gviz\/tq/.test(u)?u+"&sheet=Rules":"";}
 function annList(){return (st.annCache&&st.annCache.length)?st.annCache:ANNOTATIONS_DEFAULT;}
@@ -874,6 +884,7 @@ function ovRight(id,d){
   }
   if(id==="sounds")return '<button class="ov-link" data-act="sndstop">■ Stop</button>';
   if(id==="slides")return slidesRight();
+  if(id==="finish")return '<div class="fb" id="finBell">'+bellHTML(new Date())+'</div>';
   if(id==="quill"&&quillFromSheet())return '<span class="ov-es">From the '+esc(lbCfg(lbTab).sheet)+' tab in your Sheet</span><button class="ov-link" data-act="qreload">↻ Reload</button>';
   if(id==="quill")return quillEdit?'<button class="ov-link" data-act="qsave">Save</button><button class="ov-link" data-act="qedit">Cancel</button>':'<button class="ov-link" data-act="qedit">✎ Update</button>';
   if(id==="video"&&videoUrl(d))return '<a class="ov-link" href="'+esc(videoUrl(d))+'" target="_blank" rel="noopener">Open in YouTube</a>';
@@ -886,7 +897,7 @@ function vocabBody(d){
   var v=vocabOpen?vocab(vocabOpen):null,def;
   if(!vocabOpen)def='<div class="vd-empty">Tap a word to see what it means.<br><i>Toca una palabra para ver qué significa.</i></div>';
   else if(!v)def='<div class="vd-w">'+esc(vocabOpen)+'</div><div class="vd-empty" style="margin-top:20px">No definition saved for this word yet. <i>/ Todavía no hay definición para esta palabra.</i></div>';
-  else def='<div class="vd-w">'+esc(vocabOpen)+'</div><div class="vd-say">Say it: <b>'+esc(v.ph)+'</b> <i>('+esc(v.pos)+')</i></div>'+
+  else def='<div class="vd-w">'+esc(vocabOpen)+'</div><div class="vd-say">Say it: <b>'+esc(v.ph)+'</b> <span class="vd-pos">('+esc(v.pos)+')</span></div>'+
     '<div class="vd-d">'+esc(v.d)+'</div><div class="vd-de">'+esc(v.de)+'</div>'+
     '<div class="vd-ex"><b>In our unit / En nuestra unidad: </b>'+esc(v.ex)+'</div>';
   return '<div class="vb"><div class="vb-words">'+ws.map(function(w){
@@ -949,10 +960,10 @@ function renderOv(){
   if(!OV){el.innerHTML="";el.className="";return;}
   var now=new Date(),d=getDay(currentDayN(now)),t=OVT[OV];
   el.className="on";
-  el.innerHTML='<div class="ov-back" data-act="backdrop"><div class="ov-panel ov-'+OV+'" data-act="noop" role="dialog" aria-label="'+esc(t[0])+'">'+
-    '<header class="ov-h"><span class="ov-t">'+t[0]+'</span><span class="ov-es">'+(AGENDA?"":t[1])+'</span><span class="h-sp"></span>'+ovRight(OV,d)+'<button class="ov-x" data-act="close" aria-label="Close">✕</button></header>'+
+  var html='<div class="ov-back" data-act="backdrop"><div class="ov-panel ov-'+OV+'" data-act="noop" role="dialog" aria-label="'+esc(t[0])+'">'+
+    '<header class="ov-h"><span class="ov-t">'+t[0]+'</span><span class="ov-es">'+(AGENDA||!ES?"":t[1])+'</span><span class="h-sp"></span>'+ovRight(OV,d)+'<button class="ov-x" data-act="close" aria-label="Close">✕</button></header>'+
     '<div class="ov-b">'+ovBody(OV,d,now)+'</div></div></div>';
-  if(AGENDA)el.innerHTML=NE(el.innerHTML);
+  el.innerHTML=NE(html);
   fitAll(el);
 }
 function openOv(id){OV=id;quillEdit=false;vocabOpen=null;gramShow=false;renderOv();}
@@ -1220,6 +1231,7 @@ function renderChyronAgenda(){
 
 // ---------- start ----------
 if(ENTRY)document.body.classList.add("entry");
+if(!ES)document.body.classList.add("no-es");
 if(AGENDA)document.body.classList.add("agenda");
 if(!ENTRY){loadAnnouncements();setInterval(loadAnnouncements,5*60*1000);}
 importSeatsFromHash();
@@ -1230,6 +1242,7 @@ setInterval(function(){
   tickTimers();
   if(AGENDA)agendaTick();
   if(!ENTRY)finishTick(new Date());
+  if(OV==="finish"){var fbEl=$("#finBell");if(fbEl)fbEl.innerHTML=bellHTML(new Date());}
   var m=new Date().getMinutes();
   if(m!==lastMin){lastMin=m;render();}
 },250);
