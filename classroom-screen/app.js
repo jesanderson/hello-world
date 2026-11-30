@@ -453,15 +453,15 @@ function quillBody(){
   var id=lbTab,c=lbCfg(id),q=lbData(id);
   if(quillEdit)return lbTabsHTML()+'<div class="ql-ed"><div class="ql-col"><div class="ql-h">'+esc(c.perClass)+' per class <i>/ '+esc(c.perClassEs)+'</i></div>'+
     SECTIONS.map(function(s){return '<label class="ql-in"><span>'+esc(s.period)+' · '+esc(s.id)+'</span><input type="number" min="0" inputmode="numeric" id="qd_'+esc(s.id)+'" value="'+(q.done[s.id]||"")+'"></label>';}).join("")+'</div>'+
-    '<div class="ql-col"><div class="ql-h">Students <i>/ Estudiantes</i></div><textarea id="qkIn" placeholder="One per line, like&#10;Maya, 96, 14&#10;Jordan, 92, 9">'+esc(q.kids.map(function(k){return k.name+", "+k.acc+(k.n!=null?", "+k.n:"");}).join("\n"))+'</textarea>'+
-    '<div class="set-help">First name, '+esc(c.score.toLowerCase())+', then '+esc(c.count.toLowerCase())+'. You can paste columns copied from a '+esc(c.name)+' report or spreadsheet. Names stay on this screen only and never go to the Sheet.</div></div></div>';
+    '<div class="ql-col"><div class="ql-h">Students <i>/ Estudiantes</i></div><textarea id="qkIn" placeholder="One per line, like&#10;Maya, 96, 14&#10;Jordan, 92, 9">'+esc(q.kids.map(function(k){return c.score?k.name+", "+k.acc+(k.n!=null?", "+k.n:""):k.name+", "+k.n;}).join("\n"))+'</textarea>'+
+    '<div class="set-help">First name, '+(c.score?esc(c.score.toLowerCase())+', then '+esc(c.count.toLowerCase()):"then points")+'. You can paste columns copied from a '+esc(c.name)+' report or spreadsheet. Names stay on this screen only and never go to the Sheet.</div></div></div>';
   var per=lbPeriods(id),max=Math.max(1,per[0].n),top=lbTop(id),vol=lbVol(id),sub=lbSubj(id),smax=Math.max.apply(null,[1].concat(sub.map(function(x){return x.n;})));
   var empty='<div class="vd-empty">Add students in the '+esc(c.sheet)+' tab of your Sheet, or tap Update.</div>';
-  return lbTabsHTML()+'<div class="ql"><div class="ql-stack"><section class="ql-col"><div class="ql-h">'+esc(c.perClass)+' <i>/ '+esc(c.perClassEs)+'</i></div>'+
+  return lbTabsHTML()+'<div class="ql'+(c.score?"":" ql-2")+'"><div class="ql-stack"><section class="ql-col"><div class="ql-h">'+esc(c.perClass)+' <i>/ '+esc(c.perClassEs)+'</i></div>'+
     per.map(function(x,i){return '<div class="ql-p'+(i===0&&x.n?" ql-1":"")+'"><span class="ql-r">'+(i+1)+'</span><span class="ql-pn">'+esc(x.s.period)+'</span><span class="ql-bar"><b style="width:'+Math.round(x.n/max*100)+'%"></b></span><span class="ql-n">'+x.n+'</span></div>';}).join("")+'</section>'+
     '<section class="ql-col"><div class="ql-h">'+esc(c.bySubject)+' <i>/ '+esc(c.bySubjectEs)+'</i></div>'+
     (sub.length?'<div class="ql-sub">'+sub.map(function(x){return '<div class="ql-s"><span class="ql-sn" title="'+esc(x.name)+'">'+esc(x.name)+'</span><span class="ql-bar"><b style="width:'+Math.max(2,Math.round(x.n/smax*100))+'%"></b></span><span class="ql-n">'+x.n+(x.acc!=null?'<i> · '+x.acc+c.unit+'</i>':"")+'</span></div>';}).join("")+'</div>':'<div class="vd-empty">Add these in the '+esc(c.sheet)+' tab of your Sheet.</div>')+'</section></div>'+
-    '<section class="ql-col"><div class="ql-h">Top 10 '+esc(c.score)+' <i>/ '+esc(c.scoreEs)+'</i></div>'+(top.length?qlList(top,function(k){return k.acc+c.unit;}):empty)+'</section>'+
+    (c.score?'<section class="ql-col"><div class="ql-h">Top 10 '+esc(c.score)+' <i>/ '+esc(c.scoreEs)+'</i></div>'+(top.length?qlList(top,function(k){return k.acc+c.unit;}):empty)+'</section>':"")+
     '<section class="ql-col"><div class="ql-h">Top 10 '+esc(c.count)+' <i>/ '+esc(c.countEs)+'</i></div>'+(vol.length?qlList(vol,function(k){return k.n;}):empty)+'</section></div>'+
     (q.date?'<div class="ql-date">Updated '+esc(fmtDt(q.date))+'</div>':"");
 }
@@ -469,9 +469,41 @@ function quillSave(){
   var done={};SECTIONS.forEach(function(s){var v=parseInt(($("#qd_"+s.id)||{}).value,10);if(v>0)done[s.id]=v;});
   var kids=[];String(($("#qkIn")||{}).value||"").split(/\n/).forEach(function(line){
     var m=line.match(/^\s*(.+?)[\s,\t]+(\d{1,3}(?:\.\d+)?)\s*%?(?:[\s,\t]+(\d+))?\s*$/);
-    if(m){var a=Math.min(100,Math.round(parseFloat(m[2])));kids.push({name:m[1].replace(/[,\t]+$/,"").trim(),acc:a,n:m[3]!=null?+m[3]:null});}
+    if(m){var nm=m[1].replace(/[,\t]+$/,"").trim();if(!lbCfg(lbTab).score){kids.push({name:nm,acc:null,n:Math.round(parseFloat(m[2]))});return;}
+      var a=Math.min(100,Math.round(parseFloat(m[2])));kids.push({name:nm,acc:a,n:m[3]!=null?+m[3]:null});}
   });
   st[lbTab]={done:done,kids:kids,date:ymd(new Date())};save();quillEdit=false;render();renderOv();
+}
+// ----- Early finishers choice board -----
+function upcoming(now,days){
+  var t=ymd(now),e=new Date(now);e.setDate(e.getDate()+days);var s2=ymd(e),out=[];
+  var f=function(d){return parseYmd(d).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});};
+  (annCache||[]).forEach(function(a){if((!a.start||a.start<=s2)&&(!a.end||a.end>=t))out.push({k:a.start||t,text:a.text,when:a.start&&a.start>t?f(a.start):"Today"});});
+  SCHOOL_EVENTS.forEach(function(x){if(x.end>=t&&x.start<=s2)out.push({k:x.start,text:x.text,
+    when:x.start<=t?(x.end===x.start?"Today":"Now to "+f(x.end)):(x.start===x.end?f(x.start):f(x.start)+" to "+f(x.end))});});
+  return out.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:0;});
+}
+function finMini(id){
+  var c=lbCfg(id),per=lbPeriods(id)[0],list=c.score?lbTop(id):lbVol(id);list=list.slice(0,5);
+  var cls=per&&per.n?'<div class="fn-cls">🏆 Top class <b>'+esc(per.s.period)+'</b> · '+per.n+' '+esc(c.perClass)+'</div>':"";
+  if(!list.length)return cls+'<div class="fn-empty">Leaderboard starts when scores are added.</div>';
+  return cls+'<ol class="fn-lb">'+list.map(function(k,i){return '<li><span>'+(["🥇","🥈","🥉"][i]||(i+1))+'</span><b>'+esc(k.name.split(" ")[0])+'</b><em>'+(c.score?k.acc+c.unit:k.n)+'</em></li>';}).join("")+'</ol>';
+}
+function finishBody(now){
+  var r=upcoming(now,21);
+  return '<div class="fn">'+FINISHERS.map(function(f,i){
+    return '<section class="fn-c"><div class="fn-h"><span class="fn-n">'+(i+1)+'</span><span class="fn-ic">'+f.icon+'</span><div><div class="fn-t">'+esc(f.title)+'</div><div class="fn-te">'+esc(f.titleEs)+'</div></div></div>'+
+      '<ol class="fn-s">'+f.steps.map(function(x,j){return '<li>'+esc(x)+(f.stepsEs&&f.stepsEs[j]?'<i>'+esc(f.stepsEs[j])+'</i>':"")+'</li>';}).join("")+'</ol>'+
+      '<div class="fn-lbw" data-act="lbopen:'+f.id+'">'+finMini(f.id)+'</div></section>';
+  }).join("")+'</div>'+
+  '<section class="fn-r"><div class="fn-rh">Reminders <i>/ Recordatorios</i></div><div class="fn-rl">'+(r.length?r.map(function(x){return '<div class="fn-ri"><span>'+esc(x.when)+'</span><b>'+esc(x.text)+'</b></div>';}).join(""):'<div class="fn-empty">No reminders this week.</div>')+'</div></section>';
+}
+var finShown="";
+function finishTick(now){
+  var s=sectionInfo(now);if(!s.sec||s.left==null||st.section!=="auto")return;
+  var k=s.sec.id+ymd(now),w=now.getDay();if(w<1||w>5)return;
+  if(s.left<=FINISH_MINUTES&&s.left>0&&finShown!==k&&!OV){finShown=k;openOv("finish");}
+  if(AGENDA&&OV==="finish"&&s.left<=5){closeOv();}
 }
 // ----- Lesson slides (Google Slides decks, embedded) -----
 var slIdx=null,slMode="teacher";
@@ -555,7 +587,7 @@ function sideHTML(now){
       VOICE_LEVELS.map(function(v){return '<button data-act="voice:'+v.level+'" class="v-b v'+v.level+(v.level===st.voice?" on":"")+'">'+v.level+'</button>';}).join("")+
     '</div><div class="v-name">'+vl.level+' · '+esc(vl.label)+' <i>/ '+esc(vl.es)+'</i></div><div class="v-desc">'+esc(vl.desc)+' <i>'+esc(vl.descEs)+'</i></div></div>'+
     timerHTML(false)+
-    '<div class="s-row"><button class="s-gear" data-act="open:video">▶ Video</button><button class="s-gear s-lb" data-act="open:quill">🏆 Leaders</button><button class="s-gear" data-act="open:settings">⚙ Settings</button></div>';
+    '<div class="s-row"><button class="s-gear" data-act="open:video" aria-label="Video">▶ Video</button><button class="s-gear s-lb" data-act="open:quill">🏆 Leaders</button><button class="s-gear s-fin" data-act="open:finish">⭐ Done?</button><button class="s-gear" data-act="open:settings" aria-label="Settings">⚙</button></div>';
 }
 function mainHTML(now,d,n){
   var s=sectionInfo(now);
@@ -792,7 +824,7 @@ function loadBoard(id){
     if(/^\s*</.test(t))throw 0;
     var rows=parseCSV(t),head=(rows.shift()||[]).map(function(h){return h.trim().toLowerCase();});
     var H=function(n){return head.indexOf(n);},A=function(){for(var i=0;i<arguments.length;i++){var x=H(arguments[i]);if(x>-1)return x;}return -1;},
-      pi=H("period"),ci=A("completed","questions","questions answered"),ni=A("name","first name"),ai=A("accuracy","smartscore","score"),vi=A("activities","skills","skills mastered"),si=A("subject","skill"),sci=A("subject completed","skill questions","skill completed"),sai=A("subject accuracy","skill smartscore","skill score");if(pi<0&&ni<0&&si<0)throw 0;
+      pi=H("period"),ci=A("completed","questions","questions answered"),ni=A("name","first name"),ai=A("accuracy","smartscore","score"),vi=A("activities","skills","skills mastered","points"),si=A("subject","skill"),sci=A("subject completed","skill questions","skill completed"),sai=A("subject accuracy","skill smartscore","skill score");if(pi<0&&ni<0&&si<0)throw 0;
     var pct=function(v){var a=parseFloat(String(v==null?"":v).replace("%",""));if(isNaN(a))return null;if(a>0&&a<=1)a=a*100;return Math.min(100,Math.round(a));};
     var num=function(v){var n=parseInt(v,10);return isNaN(n)?null:n;};
     var done={},kids=[],subj=[];
@@ -822,7 +854,7 @@ function loadRules(){
 var OV=null,vocabOpen=null,gramShow=false;
 var OVT={donow:["Do Now","Para empezar"],agenda:["Agenda","Agenda"],target:["Learning Target","Meta de aprendizaje"],clo:["Language Objective","Objetivo de lenguaje"],standards:["Standards","Estándares"],
   task:["Today's Task","Tarea de hoy"],criteria:["Success Criteria","Criterios de éxito"],vocab:["Vocabulary","Vocabulario"],grammar:["Grammar","Gramática"],exit:["Exit Ticket","Boleto de salida"],
-  seating:["Seating Chart","Mapa de asientos"],warmup:["Warm-Up",""],drbig:["ELA Daily Review",""],quill:["Leaderboards","Tablas de líderes"],slides:["Lesson Slides","Diapositivas"],more:["More","Más"],sounds:["Sounds","Sonidos"],bell:["Bellringers","Actividades de inicio"],video:["Video","Video"],rules:["Rules & Routines","Reglas y rutinas"],annotate:["Annotation Key","Clave de anotación"],timer:["Timer","Temporizador"],settings:["Settings","Ajustes"]};
+  seating:["Seating Chart","Mapa de asientos"],warmup:["Warm-Up",""],drbig:["ELA Daily Review",""],quill:["Leaderboards","Tablas de líderes"],slides:["Lesson Slides","Diapositivas"],finish:["Done Early? Pick One","¿Terminaste? Elige uno"],more:["More","Más"],sounds:["Sounds","Sonidos"],bell:["Bellringers","Actividades de inicio"],video:["Video","Video"],rules:["Rules & Routines","Reglas y rutinas"],annotate:["Annotation Key","Clave de anotación"],timer:["Timer","Temporizador"],settings:["Settings","Ajustes"]};
 function seatEmbed(u){
   var m=u.match(/docs\.google\.com\/presentation\/d\/([^\/?#]+)/);
   return m?"https://docs.google.com/presentation/d/"+m[1]+"/embed?start=false&loop=false&delayms=600000":u;
@@ -897,6 +929,7 @@ function ovBody(id,d,now){
       return '<div class="rv"><ul class="rv-track" style="animation-duration:'+Math.max(20,r.length*5)+'s">'+li+li+'</ul></div>';
     case "quill":return quillBody();
     case "slides":return slidesBody();
+    case "finish":return finishBody(now);
     case "more":return '<div class="mo">'+MORE.map(function(m){return '<button class="mo-b" data-act="open:'+m[0]+'"><span class="mo-ic">'+m[3]+'</span><span class="mo-t">'+m[1]+'</span><i>'+m[2]+'</i><span class="mo-p">'+tilePreview(m[0],getDay(currentDayN(new Date())))+'</span></button>';}).join("")+'</div>';
     case "settings":return settingsBody(now);
     case "warmup":return warmBody(now);
@@ -930,6 +963,7 @@ function act(a,el,e){
     case "qedit":quillEdit=!quillEdit;renderOv();return;
     case "qsave":quillSave();return;
     case "qreload":loadQuill();return;
+    case "lbopen":lbTab=p[1];openOv("quill");return;
     case "lbtab":lbTab=p[1];quillEdit=false;renderOv();return;
     case "slides":slMode=p[1];openOv("slides");return;
     case "slmode":slMode=p[1];renderOv();return;
@@ -1177,7 +1211,8 @@ function renderChyronAgenda(){
 
 // ---------- start ----------
 if(ENTRY)document.body.classList.add("entry");
-if(AGENDA){document.body.classList.add("agenda");loadAnnouncements();setInterval(loadAnnouncements,5*60*1000);}
+if(AGENDA)document.body.classList.add("agenda");
+if(!ENTRY){loadAnnouncements();setInterval(loadAnnouncements,5*60*1000);}
 importSeatsFromHash();
 scaleBoard(true);render();renderChyron();loadSheet();loadRules();loadAnnotations();loadEntry();loadBells();loadQuill();loadSlides();
 setInterval(function(){loadSheet();loadRules();loadAnnotations();loadEntry();loadBells();loadQuill();loadSlides();},5*60*1000);
@@ -1185,6 +1220,7 @@ var lastMin=new Date().getMinutes();
 setInterval(function(){
   tickTimers();
   if(AGENDA)agendaTick();
+  if(!ENTRY)finishTick(new Date());
   var m=new Date().getMinutes();
   if(m!==lastMin){lastMin=m;render();}
 },250);

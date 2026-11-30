@@ -39,8 +39,19 @@ var LEADERBOARDS=[
   {id:"quill",name:"Quill",sheet:"Quill",perClass:"Activities completed",perClassEs:"Actividades completadas",
    score:"Accuracy",scoreEs:"Precisión",unit:"%",count:"Completed",countEs:"Más actividades",bySubject:"By Subject",bySubjectEs:"Por tema"},
   {id:"ixl",name:"IXL",sheet:"IXL",perClass:"Questions answered",perClassEs:"Preguntas contestadas",
-   score:"SmartScore",scoreEs:"SmartScore",unit:"",count:"Skills Mastered",countEs:"Destrezas dominadas",bySubject:"By Skill",bySubjectEs:"Por destreza"}
+   score:"SmartScore",scoreEs:"SmartScore",unit:"",count:"Skills Mastered",countEs:"Destrezas dominadas",bySubject:"By Skill",bySubjectEs:"Por destreza"},
+  {id:"pbis",name:"PBIS",sheet:"PBIS",perClass:"PBIS points",perClassEs:"Puntos PBIS",
+   score:null,scoreEs:"",unit:"",count:"PBIS Points",countEs:"Puntos PBIS",bySubject:"By Job",bySubjectEs:"Por trabajo"}
 ];
+
+// Early finishers choice board (last 10 minutes of class). Edit the steps here.
+var FINISHERS=[
+  {id:"ixl",icon:"💻",title:"IXL",titleEs:"IXL",steps:["Open IXL from Clever.","Do the skill your teacher assigned.","Keep going until your SmartScore hits 80."],stepsEs:["Abre IXL desde Clever.","Haz la destreza asignada.","Sigue hasta llegar a 80 de SmartScore."]},
+  {id:"quill",icon:"✍️",title:"Quill",titleEs:"Quill",steps:["Open Quill from Clever.","Finish your next assigned activity.","Read each sentence out loud in your head before you submit."],stepsEs:["Abre Quill desde Clever.","Termina tu próxima actividad.","Lee cada oración en tu mente antes de entregar."]},
+  {id:"pbis",icon:"🤝",title:"Help the Room",titleEs:"Ayuda en el salón",steps:["Raise your hand and ask for a job.","Pass out or collect materials, tidy the library, or wipe desks.","Earn PBIS points for helping."],stepsEs:["Levanta la mano y pide un trabajo.","Reparte o recoge materiales, ordena la biblioteca o limpia mesas.","Gana puntos PBIS por ayudar."]}
+];
+// Show the choice board when this many minutes are left in class.
+var FINISH_MINUTES=10;
 
 // Recorded sounds that replace the built-in ones, by soundboard id.
 // Files go in classroom-screen/sounds/ (public domain or free-license only).
@@ -445,12 +456,15 @@ var DR_WEEKS={
 // Days with no classes, from the East MS Important Dates Calendar 2026-27.
 var NO_CLASS=["2026-12-18","2027-01-01","2027-01-04","2027-01-18","2027-02-15","2027-03-12","2027-04-23","2027-05-03","2027-05-28"];
 // East MS Important Dates Calendar 2026-27. Shown in Announcements from two weeks ahead until they pass.
+// Reminders and announcements. Shown on the agenda view and the early finishers board.
+// Add a line here, or add a row to the Sheet's "Announcements" tab (text | start | end).
 var SCHOOL_EVENTS=[
   {start:"2026-11-30",end:"2026-11-30",text:"Unit 3 launch"},
   {start:"2026-12-01",end:"2026-12-01",text:"Picture Day"},
+  {start:"2026-11-30",end:"2026-12-04",text:"CDA makeup testing all week"},
   {start:"2026-12-04",end:"2026-12-04",text:"STAR Testing"},
   {start:"2026-12-17",end:"2026-12-17",text:"Grades due"},
-  {start:"2026-12-18",end:"2026-12-18",text:"Educator Workday, no classes"},
+  {start:"2026-12-18",end:"2026-12-18",text:"No school. Happy break!"},
   {start:"2026-12-21",end:"2027-01-01",text:"Winter vacation"},
   {start:"2027-01-04",end:"2027-01-04",text:"Professional Release Day, no classes"},
   {start:"2027-01-11",end:"2027-02-12",text:"ACCESS testing window"},
